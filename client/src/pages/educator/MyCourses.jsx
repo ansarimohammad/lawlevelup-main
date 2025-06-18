@@ -7,6 +7,8 @@ import Loading from '../../components/student/Loading';
 const MyCourses = () => {
   const { backendUrl, isEducator, currency, getToken } = useContext(AppContext);
   const [courses, setCourses] = useState(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editingCourse, setEditingCourse] = useState(null);
 
   const fetchEducatorCourses = async () => {
     try {
@@ -34,6 +36,46 @@ const MyCourses = () => {
     }
   };
 
+  const handleEdit = (course) => {
+    setEditingCourse(course);
+    setIsEditModalOpen(true);
+  };  const handleSaveEdit = async (e) => {
+    e.preventDefault();
+    try {
+      const token = await getToken();
+      const formData = new FormData();
+      
+      // Append course data
+      formData.append('courseData', JSON.stringify({
+        courseTitle: editingCourse.courseTitle,
+        coursePrice: editingCourse.coursePrice,
+        discount: editingCourse.discount
+      }));
+      
+      // Append thumbnail if a new one was selected
+      if (editingCourse.thumbnailFile) {
+        formData.append('image', editingCourse.thumbnailFile);
+      }
+      
+      const { data } = await axios.put(
+        `${backendUrl}/api/educator/courses/${editingCourse._id}`,
+        formData,
+        {
+          headers: { 
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'multipart/form-data'
+          },
+        }
+      );
+      if (data.success) {
+        toast.success('Course updated successfully');
+        setIsEditModalOpen(false);
+        fetchEducatorCourses();
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.message);
+    }
+  };
 
   useEffect(() => {
     if (isEducator) fetchEducatorCourses();
@@ -66,10 +108,9 @@ const MyCourses = () => {
                   </td>
                   <td className="px-4 py-3">{course.enrolledStudents.length}</td>
                   <td className="px-4 py-3">{new Date(course.createdAt).toLocaleDateString()}</td>
-                  <td className="px-4 py-3">
-                    {/* Add edit modal here */}
-                    <button onClick={() => handleDelete(course._id)} className="text-red-600">Delete</button>
-                    {/* <button className="ml-4 text-blue-600" onClick={() =>  handleEdit(course._id) }>Edit</button> */}
+                  <td className="px-4 py-3 space-x-2">
+                    <button onClick={() => handleEdit(course)} className="text-blue-600 hover:text-blue-800">Edit</button>
+                    <button onClick={() => handleDelete(course._id)} className="text-red-600 hover:text-red-800">Delete</button>
                   </td>
                 </tr>
               ))}
@@ -77,6 +118,77 @@ const MyCourses = () => {
           </table>
         </div>
       </div>
+
+      {/* Edit Modal */}
+      {isEditModalOpen && editingCourse && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg p-6 max-w-lg w-full">
+            <h3 className="text-xl font-medium mb-4">Edit Course</h3>
+            <form onSubmit={handleSaveEdit} className="space-y-4">              <div>
+                <label className="block text-sm font-medium mb-1">Thumbnail</label>
+                <div className="flex items-center gap-4 mb-4">
+                  <img src={editingCourse.courseThumbnail} alt="thumbnail" className="w-24 h-16 object-cover rounded" />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setEditingCourse({
+                      ...editingCourse,
+                      thumbnailFile: e.target.files[0]
+                    })}
+                    className="w-full p-2 border rounded"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Course Title</label>
+                <input
+                  type="text"
+                  value={editingCourse.courseTitle}
+                  onChange={(e) => setEditingCourse({...editingCourse, courseTitle: e.target.value})}
+                  className="w-full p-2 border rounded"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Price ({currency})</label>
+                <input
+                  type="number"
+                  value={editingCourse.coursePrice}
+                  onChange={(e) => setEditingCourse({...editingCourse, coursePrice: e.target.value})}
+                  className="w-full p-2 border rounded"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Discount (%)</label>
+                <input
+                  type="number"
+                  value={editingCourse.discount}
+                  onChange={(e) => setEditingCourse({...editingCourse, discount: e.target.value})}
+                  className="w-full p-2 border rounded"
+                  min="0"
+                  max="100"
+                />
+              </div>
+              <div className="flex justify-end space-x-2 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(false)}
+                  className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   ) : <Loading />;
 };
