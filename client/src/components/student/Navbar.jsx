@@ -48,8 +48,10 @@ const Navbar = () => {
             user && <>
               {isAdmin ? (
                 <Link to="/admin">Admin Dashboard</Link>
+              ) : isEducator ? (
+                <button onClick={becomeEducator}>Educator Dashboard</button>
               ) : (
-                <button onClick={becomeEducator}>{isEducator ? 'Educator Dashboard' : 'Become Educator'}</button>
+                <Link to="/course-list">Courses</Link>
               )}
               | <Link to='/my-enrollments' >My Enrollments</Link>
             </>
@@ -65,8 +67,10 @@ const Navbar = () => {
       <div className='md:hidden flex items-center gap-2 sm:gap-5 text-gray-500'>
         <div className="flex items-center gap-1 sm:gap-2 max-sm:text-xs">          {isAdmin ? (
             <Link to="/admin">Admin Dashboard</Link>
+          ) : isEducator ? (
+            <button onClick={becomeEducator}>Educator Dashboard</button>
           ) : (
-            <button onClick={becomeEducator}>{isEducator ? 'Educator Dashboard' : 'Become Educator'}</button>
+            <Link to="/course-list">Courses</Link>
           )}
           | {
             user && <Link to='/my-enrollments' >My Enrollments</Link>
