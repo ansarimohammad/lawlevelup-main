@@ -12,16 +12,19 @@ const Dashboard = () => {
   const [dashboardData, setDashboardData] = useState(null)
 
   const fetchDashboardData = async () => {
-    try {
-
-      const token = await getToken()
+    try {      const token = await getToken();
 
       const { data } = await axios.get(backendUrl + '/api/educator/dashboard',
         { headers: { Authorization: `Bearer ${token}` } }
-      )
-
+      );
+      
       if (data.success) {
-        setDashboardData(data.dashboardData)
+        setDashboardData(data.dashboardData || {
+          totalStudents: 0,
+          totalEarnings: 0,
+          totalCourses: 0,
+          recentEnrollments: []
+        })
       } else {
         toast.error(data.message)
       }
@@ -92,7 +95,7 @@ const Dashboard = () => {
           <div className='flex items-center gap-3 shadow-card border border-blue-500 p-4 w-56 rounded-md'>
             <img src={assets.patients_icon} alt="patients_icon" />
             <div>
-              <p className='text-2xl font-medium text-gray-600'>{dashboardData.enrolledStudentsData.length}</p>
+              <p className='text-2xl font-medium text-gray-600'>{(dashboardData.enrolledStudentsData || []).length}</p>
               <p className='text-base text-gray-500'>Total Enrolments</p>
             </div>
           </div>
@@ -123,7 +126,7 @@ const Dashboard = () => {
                 </tr>
               </thead>
               <tbody className="text-sm text-gray-500">
-                {dashboardData.enrolledStudentsData.map((item, index) => (
+                {(dashboardData.enrolledStudentsData || []).map((item, index) => (
                   <tr key={index} className="border-b border-gray-500/20">
                     <td className="px-4 py-3 text-center hidden sm:table-cell">{index + 1}</td>
                     <td className="md:px-4 px-2 py-3 flex items-center space-x-3">

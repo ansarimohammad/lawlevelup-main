@@ -106,7 +106,42 @@ export const educatorDashboardData = async (req, res) => {
     const educator = req.auth.userId;
     const courses = await Course.find({ educator });
     const totalCourses = courses.length;
-    res.json({ success: true, totalCourses, courses });
+    const courseIds = courses.map(course => course._id);
+
+    // Only completed purchases
+    const purchases = await Purchase.find({ courseId: { $in: courseIds }, status: 'completed' })
+      .populate('userId', 'name imageUrl')
+      .populate('courseId', 'courseTitle');
+
+    // Calculate total earnings
+    const totalEarnings = purchases.reduce((sum, purchase) => sum + (purchase.amount || 0), 0);
+
+    // Calculate unique enrolled students
+    const uniqueStudentIds = new Set(purchases.map(p => p.userId?._id?.toString() || p.userId?.toString()));
+    const totalEnrolled = uniqueStudentIds.size;
+
+    // Prepare latest enrollments (limit to 10, sorted by most recent)
+    const enrolledStudentsData = purchases
+      .sort((a, b) => b.createdAt - a.createdAt)
+      .slice(0, 10)
+      .map(purchase => ({
+        student: {
+          name: purchase.userId?.name || 'Unknown',
+          imageUrl: purchase.userId?.imageUrl || '',
+        },
+        courseTitle: purchase.courseId?.courseTitle || 'Unknown',
+        date: purchase.createdAt,
+      }));
+
+    res.json({
+      success: true,
+      dashboardData: {
+        totalCourses,
+        totalEarnings,
+        totalEnrolled,
+        enrolledStudentsData,
+      }
+    });
   } catch (error) {
     res.json({ success: false, message: error.message });
   }
@@ -115,19 +150,26 @@ export const educatorDashboardData = async (req, res) => {
 export const getEnrolledStudentsData = async (req, res) => {
   try {
     const educatorId = req.auth.userId;
-    const courses = await Course.find({ educator: educatorId }).select('_id');
+    const courses = await Course.find({ educator: educatorId }).select('_id courseTitle');
+    const courseMap = {};
+    courses.forEach(course => { courseMap[course._id.toString()] = course.courseTitle; });
     const courseIds = courses.map(course => course._id);
 
-    const purchases = await Purchase.find({ course: { $in: courseIds } }).populate('user', 'name email');
+    const purchases = await Purchase.find({ courseId: { $in: courseIds }, status: 'completed' })
+      .populate('userId', 'name imageUrl')
+      .sort({ createdAt: -1 });
 
-    const studentsByCourse = {};
-    purchases.forEach(purchase => {
-      const courseId = purchase.course.toString();
-      if (!studentsByCourse[courseId]) studentsByCourse[courseId] = [];
-      studentsByCourse[courseId].push(purchase.user);
-    });
+    // Flat array for frontend
+    const enrolledStudents = purchases.map(purchase => ({
+      student: {
+        name: purchase.userId?.name || 'Unknown',
+        imageUrl: purchase.userId?.imageUrl || '',
+      },
+      courseTitle: courseMap[purchase.courseId.toString()] || 'Unknown',
+      purchaseDate: purchase.createdAt,
+    }));
 
-    res.json({ success: true, studentsByCourse });
+    res.json({ success: true, enrolledStudents });
   } catch (error) {
     res.json({ success: false, message: error.message });
   }

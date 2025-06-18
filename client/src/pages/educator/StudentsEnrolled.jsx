@@ -12,16 +12,16 @@ const StudentsEnrolled = () => {
 
   const fetchEnrolledStudents = async () => {
     try {
-      const token = await getToken()
-
+      const token = await getToken();
       const { data } = await axios.get(backendUrl + '/api/educator/enrolled-students',
         { headers: { Authorization: `Bearer ${token}` } }
-      )
-
+      );
+      
       if (data.success) {
-        setEnrolledStudents(data.enrolledStudents.reverse())
+        const students = data.enrolledStudents || [];
+        setEnrolledStudents(students.reverse())
       } else {
-        toast.success(data.message)
+        toast.error(data.message)
       }
 
     } catch (error) {
