@@ -11,11 +11,11 @@ const Navbar = () => {
   const location = useLocation();
 
   const isCoursesListPage = location.pathname.includes('/course-list');
-
   const { backendUrl, isEducator, setIsEducator, navigate, getToken } = useContext(AppContext)
 
   const { openSignIn } = useClerk()
   const { user } = useUser()
+  const isAdmin = user?.publicMetadata?.role === 'admin'
 
   const becomeEducator = async () => {
 
@@ -44,10 +44,13 @@ const Navbar = () => {
     <div className={`flex items-center justify-between px-4 sm:px-10 md:px-14 lg:px-36 border-b border-gray-500 py-4 ${isCoursesListPage ? 'bg-white' : 'bg-cyan-100/70'}`}>
       <img onClick={() => navigate('/')} src={assets.LLU_logo} alt="Logo" className="w-28 lg:w-40 cursor-pointer" />
       <div className="md:flex hidden items-center gap-5 text-gray-500">
-        <div className="flex items-center gap-5">
-          {
+        <div className="flex items-center gap-5">          {
             user && <>
-              <button onClick={becomeEducator}>{isEducator ? 'Educator Dashboard' : 'Become Educator'}</button>
+              {isAdmin ? (
+                <Link to="/admin">Admin Dashboard</Link>
+              ) : (
+                <button onClick={becomeEducator}>{isEducator ? 'Educator Dashboard' : 'Become Educator'}</button>
+              )}
               | <Link to='/my-enrollments' >My Enrollments</Link>
             </>
           }
@@ -60,8 +63,11 @@ const Navbar = () => {
       </div>
       {/* For Phone Screens */}
       <div className='md:hidden flex items-center gap-2 sm:gap-5 text-gray-500'>
-        <div className="flex items-center gap-1 sm:gap-2 max-sm:text-xs">
-          <button onClick={becomeEducator}>{isEducator ? 'Educator Dashboard' : 'Become Educator'}</button>
+        <div className="flex items-center gap-1 sm:gap-2 max-sm:text-xs">          {isAdmin ? (
+            <Link to="/admin">Admin Dashboard</Link>
+          ) : (
+            <button onClick={becomeEducator}>{isEducator ? 'Educator Dashboard' : 'Become Educator'}</button>
+          )}
           | {
             user && <Link to='/my-enrollments' >My Enrollments</Link>
           }
