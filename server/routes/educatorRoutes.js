@@ -4,7 +4,6 @@ import {
   educatorDashboardData,
   getEducatorCourses,
   getEnrolledStudentsData,
-  updateRoleToEducator,
   updateCourse,
   deleteCourse
 } from '../controllers/educatorController.js';
@@ -17,7 +16,7 @@ const educatorRouter = express.Router();
 // Apply ensureUserExists middleware to all routes
 educatorRouter.use(ensureUserExists);
 
-educatorRouter.get('/update-role', updateRoleToEducator);
+
 educatorRouter.post('/add-course', upload.single('image'), protectEducator, addCourse);
 educatorRouter.get('/courses', protectEducator, getEducatorCourses);
 educatorRouter.put('/courses/:id', upload.single('image'), protectEducator, updateCourse);

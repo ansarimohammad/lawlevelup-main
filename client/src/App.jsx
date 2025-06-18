@@ -1,5 +1,7 @@
 import React, { useContext } from 'react'
-import { Routes, Route, useLocation, useMatch } from 'react-router-dom'
+import { AppContext } from './context/AppContext'
+import { Routes, Route, useLocation, useMatch, Navigate } from 'react-router-dom'
+import { useUser } from "@clerk/clerk-react"
 import Navbar from './components/student/Navbar'
 import Home from './pages/student/Home'
 import CourseDetails from './pages/student/CourseDetails'
@@ -9,22 +11,48 @@ import AddCourse from './pages/educator/AddCourse'
 import MyCourses from './pages/educator/MyCourses'
 import StudentsEnrolled from './pages/educator/StudentsEnrolled'
 import Educator from './pages/educator/Educator'
+import AdminDashboard from './pages/admin/Dashboard'
+import AdminUsers from './pages/admin/Users'
 import 'quill/dist/quill.snow.css'
 import 'react-toastify/dist/ReactToastify.css';
 import { ToastContainer } from 'react-toastify'
 import Player from './pages/student/Player'
 import MyEnrollments from './pages/student/MyEnrollments'
 import Loading from './components/student/Loading'
+import RoleChecker from './components/RoleChecker'
 
 const App = () => {
-
+  const { user } = useUser();
+  const { getToken } = useContext(AppContext);
   const isEducatorRoute = useMatch('/educator/*');
+  const isAdminRoute = useMatch('/admin/*');
+  // Protect admin routes
+  const ProtectedAdminRoute = ({ children }) => {
+    const { isLoaded, isSignedIn } = useUser();
 
+    if (!isLoaded) {
+      return <Loading />;
+    }
+
+    if (!isSignedIn) {
+      return <Navigate to="/" />;
+    }
+
+    const userRole = user?.publicMetadata?.role;
+    console.log('User Role:', userRole);
+
+    if (userRole !== 'admin') {
+      return <Navigate to="/" />;
+    }
+
+    return children;
+  };
   return (
     <div className="text-default min-h-screen bg-white">
       <ToastContainer />
-      {/* Render Student Navbar only if not on educator routes */}
-      {!isEducatorRoute && <Navbar />}
+      {/* <RoleChecker /> */}
+      {/* Render Student Navbar only if not on educator or admin routes */}
+      {!isEducatorRoute && !isAdminRoute && <Navbar />}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/course/:id" element={<CourseDetails />} />
@@ -33,6 +61,20 @@ const App = () => {
         <Route path="/my-enrollments" element={<MyEnrollments />} />
         <Route path="/player/:courseId" element={<Player />} />
         <Route path="/loading/:path" element={<Loading />} />
+        
+        {/* Admin Routes */}
+        <Route path="/admin" element={
+          <ProtectedAdminRoute>
+            <AdminDashboard />
+          </ProtectedAdminRoute>
+        } />
+        <Route path="/admin/users" element={
+          <ProtectedAdminRoute>
+            <AdminUsers />
+          </ProtectedAdminRoute>
+        } />
+
+        {/* Educator Routes */}
         <Route path='/educator' element={<Educator />}>
           <Route path='/educator' element={<Dashboard />} />
           <Route path='add-course' element={<AddCourse />} />
