@@ -42,9 +42,13 @@ import profile_img from './profile_img.png'
 import profile_img2 from './profile_img2.png'
 import profile_img3 from './profile_img3.png'
 import lesson_icon from './lesson_icon.svg'
+import LLU_logo from './lawlevelup_logo.png'
+import LLU_logo_dark from './lawlevelup_logo_dark.png'
 
 
 export const assets = {
+    LLU_logo,
+    LLU_logo_dark,
     logo,
     search_icon,
     sketch,
