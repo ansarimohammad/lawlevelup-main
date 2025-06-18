@@ -20,6 +20,7 @@ import Player from './pages/student/Player'
 import MyEnrollments from './pages/student/MyEnrollments'
 import Loading from './components/student/Loading'
 import RoleChecker from './components/RoleChecker'
+import Contact from './pages/student/Contact'
 
 const App = () => {
   const { user } = useUser();
@@ -61,6 +62,7 @@ const App = () => {
         <Route path="/my-enrollments" element={<MyEnrollments />} />
         <Route path="/player/:courseId" element={<Player />} />
         <Route path="/loading/:path" element={<Loading />} />
+        <Route path="/contact" element={<Contact />} />
         
         {/* Admin Routes */}
         <Route path="/admin" element={
