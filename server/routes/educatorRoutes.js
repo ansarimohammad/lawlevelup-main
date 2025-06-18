@@ -10,8 +10,12 @@ import {
 } from '../controllers/educatorController.js';
 import upload from '../configs/multer.js';
 import { protectEducator } from '../middlewares/authMiddleware.js';
+import { ensureUserExists } from '../middlewares/createUserMiddleware.js';
 
 const educatorRouter = express.Router();
+
+// Apply ensureUserExists middleware to all routes
+educatorRouter.use(ensureUserExists);
 
 educatorRouter.get('/update-role', updateRoleToEducator);
 educatorRouter.post('/add-course', upload.single('image'), protectEducator, addCourse);

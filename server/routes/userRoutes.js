@@ -1,8 +1,11 @@
 import express from 'express'
 import { addUserRating, getUserCourseProgress, getUserData, purchaseCourse, updateUserCourseProgress, userEnrolledCourses } from '../controllers/userController.js';
-
+import { ensureUserExists } from '../middlewares/createUserMiddleware.js';
 
 const userRouter = express.Router()
+
+// Apply ensureUserExists middleware to all routes
+userRouter.use(ensureUserExists);
 
 // Get user Data
 userRouter.get('/data', getUserData)
