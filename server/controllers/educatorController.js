@@ -7,13 +7,14 @@ import { clerkClient } from '@clerk/express';
 export const updateRoleToEducator = async (req, res) => {
   try {
     const userId = req.auth.userId;
+    const clerkUser = await clerkClient.users.getUser(userId);
+    const currentMetadata = clerkUser.publicMetadata || {};
     await clerkClient.users.updateUserMetadata(userId, {
-      publicMetadata: { role: 'educator' },
+      publicMetadata: { ...currentMetadata, role: 'educator' },
     });
 
     const existingUser = await User.findById(userId);
     if (!existingUser) {
-      const clerkUser = await clerkClient.users.getUser(userId);
       await User.create({
         _id: userId,
         name: `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim(),
@@ -48,7 +49,7 @@ export const addCourse = async (req, res) => {
     newCourse.courseThumbnail = imageUpload.secure_url;
     await newCourse.save();
 
-    res.json({ success: true, message: 'Course Added' });
+    res.json({ success: true, message: 'Course Added Successfully' });
   } catch (error) {
     res.json({ success: false, message: error.message });
   }
@@ -100,31 +101,25 @@ export const deleteCourse = async (req, res) => {
   }
 };
 
-// educatorDashboardData and getEnrolledStudentsData stay the same...
 export const educatorDashboardData = async (req, res) => {
   try {
     const educator = req.auth.userId;
     const courses = await Course.find({ educator });
     const totalCourses = courses.length;
-    // You can add more dashboard logic here, e.g., total students, earnings, etc.
     res.json({ success: true, totalCourses, courses });
   } catch (error) {
     res.json({ success: false, message: error.message });
   }
 };
 
-// Add the missing getEnrolledStudentsData export
 export const getEnrolledStudentsData = async (req, res) => {
   try {
     const educatorId = req.auth.userId;
-    // Find courses by this educator
     const courses = await Course.find({ educator: educatorId }).select('_id');
     const courseIds = courses.map(course => course._id);
 
-    // Find purchases for these courses
     const purchases = await Purchase.find({ course: { $in: courseIds } }).populate('user', 'name email');
 
-    // Group students by course
     const studentsByCourse = {};
     purchases.forEach(purchase => {
       const courseId = purchase.course.toString();

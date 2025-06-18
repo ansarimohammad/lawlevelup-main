@@ -8,7 +8,15 @@ export const ensureUserExists = async (req, res, next) => {
             return res.status(401).json({ success: false, message: 'Unauthorized' });
         }        // Get current user data from Clerk
         const clerkUser = await clerkClient.users.getUser(userId);
-        const clerkRole = clerkUser.publicMetadata?.role || 'student';
+        let clerkRole = clerkUser.publicMetadata?.role;
+
+        // If no role is set in Clerk, set it to 'student'
+        if (!clerkRole) {
+            await clerkClient.users.updateUserMetadata(userId, {
+                publicMetadata: { role: 'student' },
+            });
+            clerkRole = 'student';
+        }
 
         // Check if user exists in our database
         const existingUser = await User.findById(userId);
