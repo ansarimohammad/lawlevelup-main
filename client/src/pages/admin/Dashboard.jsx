@@ -25,8 +25,7 @@ const Dashboard = () => {
       try {
         const token = await getToken();
         // const { data } = await axios.get('http://localhost:5000/api/admin/users', {
-        const { data } = await axios.get(`${process.env.VITE_BACKEND_URL}/api/admin/users`, {
-
+        const { data } = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/admin/users`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         
