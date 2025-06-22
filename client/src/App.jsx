@@ -23,6 +23,18 @@ import RoleChecker from './components/RoleChecker'
 import Contact from './pages/student/Contact'
 
 const App = () => {
+
+
+
+  // Make sure this runs after React Router is initialized
+window.navigateTo = function (path) {
+  window.history.pushState({}, '', path);
+  window.dispatchEvent(new PopStateEvent('popstate'));
+};
+
+
+
+
   const { user } = useUser();
   const { getToken } = useContext(AppContext);
   const isEducatorRoute = useMatch('/educator/*');
