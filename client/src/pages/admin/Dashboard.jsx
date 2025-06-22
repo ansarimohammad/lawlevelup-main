@@ -6,7 +6,7 @@ import Navbar from '../../components/admin/Navbar';
 import { AppContext } from '../../context/AppContext';
 
 const Dashboard = () => {
-  const { user } = useUser();
+  const { user, isLoaded, isSignedIn } = useUser();
   const { getToken } = useContext(AppContext);
   const navigate = useNavigate();
   const [stats, setStats] = useState({
@@ -16,6 +16,11 @@ const Dashboard = () => {
   });
 
   useEffect(() => {
+    if (!isLoaded) return; // Wait for Clerk to load
+    if (!isSignedIn) {
+      navigate('/');
+      return;
+    }
     const checkAdminAccess = async () => {
       try {
         const token = await getToken();
@@ -37,7 +42,7 @@ const Dashboard = () => {
     };
 
     checkAdminAccess();
-  }, []);
+  }, [isLoaded, isSignedIn]);
 
   return (
     <div>
