@@ -86,36 +86,59 @@ const MyCourses = () => {
       <div className='w-full'>
         <h2 className="pb-4 text-lg font-medium">My Courses</h2>
         <div className="flex flex-col items-center max-w-4xl w-full overflow-hidden rounded-md bg-white border border-gray-500/20">
-          <table className="w-full table-auto">
-            <thead className="text-gray-900 border-b border-gray-500/20 text-sm">
-              <tr>
-                <th className="px-4 py-3">Course</th>
-                <th className="px-4 py-3">Earnings</th>
-                <th className="px-4 py-3">Students</th>
-                <th className="px-4 py-3">Published On</th>
-                <th className="px-4 py-3">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="text-sm text-gray-700">
-              {courses.map((course) => (
-                <tr key={course._id} className="border-b">
-                  <td className="px-4 py-3 flex items-center space-x-3">
-                    <img src={course.courseThumbnail} alt="" className="w-16" />
-                    <span>{course.courseTitle}</span>
-                  </td>
-                  <td className="px-4 py-3">
-                    {currency} {Math.floor(course.enrolledStudents.length * (course.coursePrice - course.discount * course.coursePrice / 100))}
-                  </td>
-                  <td className="px-4 py-3">{course.enrolledStudents.length}</td>
-                  <td className="px-4 py-3">{new Date(course.createdAt).toLocaleDateString()}</td>
-                  <td className="px-4 py-3 space-x-2">
-                    <button onClick={() => handleEdit(course)} className="text-blue-600 hover:text-blue-800">Edit</button>
-                    <button onClick={() => handleDelete(course._id)} className="text-red-600 hover:text-red-800">Delete</button>
-                  </td>
+          {/* Responsive Table: Table on md+, Cards on mobile */}
+          <div className="hidden md:block w-full overflow-x-auto">
+            <table className="w-full min-w-[600px] table-auto">
+              <thead className="text-gray-900 border-b border-gray-500/20 text-sm">
+                <tr>
+                  <th className="px-4 py-3">Course</th>
+                  <th className="px-4 py-3">Earnings</th>
+                  <th className="px-4 py-3">Students</th>
+                  <th className="px-4 py-3">Published On</th>
+                  <th className="px-4 py-3">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="text-sm text-gray-700">
+                {courses.map((course) => (
+                  <tr key={course._id} className="border-b">
+                    <td className="px-4 py-3 flex items-center space-x-3 min-w-[180px]">
+                      <img src={course.courseThumbnail} alt="" className="w-16" />
+                      <span className="truncate max-w-[120px]">{course.courseTitle}</span>
+                    </td>
+                    <td className="px-4 py-3 min-w-[100px]">
+                      {currency} {Math.floor(course.enrolledStudents.length * (course.coursePrice - course.discount * course.coursePrice / 100))}
+                    </td>
+                    <td className="px-4 py-3 min-w-[80px]">{course.enrolledStudents.length}</td>
+                    <td className="px-4 py-3 min-w-[120px]">{new Date(course.createdAt).toLocaleDateString()}</td>
+                    <td className="px-4 py-3 space-x-2 min-w-[120px]">
+                      <button onClick={() => handleEdit(course)} className="text-blue-600 hover:text-blue-800">Edit</button>
+                      <button onClick={() => handleDelete(course._id)} className="text-red-600 hover:text-red-800">Delete</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {/* Card view for mobile */}
+          <div className="md:hidden w-full space-y-4 p-2">
+            {courses.map((course) => (
+              <div key={course._id} className="border rounded-lg p-4 flex flex-col gap-2 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <img src={course.courseThumbnail} alt="" className="w-16 h-12 object-cover rounded" />
+                  <span className="font-semibold text-gray-800 truncate">{course.courseTitle}</span>
+                </div>
+                <div className="flex flex-wrap gap-4 text-sm text-gray-700 mt-2">
+                  <div><span className="font-medium">Earnings:</span> {currency} {Math.floor(course.enrolledStudents.length * (course.coursePrice - course.discount * course.coursePrice / 100))}</div>
+                  <div><span className="font-medium">Students:</span> {course.enrolledStudents.length}</div>
+                  <div><span className="font-medium">Published:</span> {new Date(course.createdAt).toLocaleDateString()}</div>
+                </div>
+                <div className="flex gap-2 mt-2">
+                  <button onClick={() => handleEdit(course)} className="text-blue-600 hover:text-blue-800">Edit</button>
+                  <button onClick={() => handleDelete(course._id)} className="text-red-600 hover:text-red-800">Delete</button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
