@@ -25,7 +25,7 @@ const Navbar = () => {
                 Admin Dashboard
               </Link>
             </div>
-            <div className="absolute bottom-16 sm:relative sm:ml-6 sm:flex sm:space-x-8">
+            <div className="absolute bottom-16 sm:bottom-0 sm:relative sm:ml-6 sm:flex sm:space-x-8">
               <Link
                 to="/admin"
                 className={pathname === '/admin'
