@@ -18,7 +18,7 @@ await connectCloudinary();
 
 // ✅ Correct CORS setup
 app.use(cors({
-  origin: ['https://lawlevelup.vercel.app'], // or replace with your frontend like 'https://lawlevelup.vercel.app'
+  origin: ['https://lawlevelup4447.vercel.app'], // or replace with your frontend like 'https://lawlevelup.vercel.app' or 'http://localhost:5173'
   credentials: true,
 }));
 
