@@ -1,6 +1,6 @@
 import { Webhook } from 'svix';
 import { NextResponse } from 'next/server';
-import connectDB from '@/config/db';
+import { connectToDatabase } from '@/lib/mongodb';
 import User from '@/models/User';
 import { clerkClient } from '@clerk/clerk-sdk-node';
 
@@ -50,7 +50,7 @@ export async function POST(request) {
   console.log(`Processing Clerk webhook event: ${eventType}`);
 
   // Connect to MongoDB
-  await connectDB();
+  await connectToDatabase();
 
   // Handle user creation
   if (eventType === 'user.created') {
