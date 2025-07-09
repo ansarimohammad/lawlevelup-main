@@ -1,0 +1,24 @@
+import mongoose from 'mongoose';
+
+const courseSchema = new mongoose.Schema({
+    courseTitle: String,
+    courseDescription: String,
+    courseThumbnail: String,
+    coursePrice: Number,
+    isPublished: { type: Boolean, default: true },
+    discount: Number,
+    courseContent: { type: Array, default: [] },
+    educator: String,
+    enrolledStudents: { type: Array, default: [] },
+    courseRatings: { type: Array, default: [] }
+}, { 
+    timestamps: true,
+    minimize: false,
+    strict: false,
+    collection: 'courses' // Explicitly set collection name
+});
+
+// Use existing model if it exists, otherwise create new one
+const Course = mongoose.models.Course || mongoose.model('Course', courseSchema);
+
+export default Course;

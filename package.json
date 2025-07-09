@@ -1,0 +1,45 @@
+{
+  "name": "lawlevelup-main",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "setup": "node -e \"const fs=require('fs');if(!fs.existsSync('.env.local')){fs.writeFileSync('.env.local', '# MongoDB Connection String\\nMONGODB_URI=mongodb+srv://your-username:your-password@your-cluster.mongodb.net\\n\\n# Clerk Authentication Keys\\nNEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_REPLACE_WITH_YOUR_PUBLISHABLE_KEY\\nCLERK_SECRET_KEY=sk_test_REPLACE_WITH_YOUR_SECRET_KEY\\n\\n# Cloudinary Configuration (if needed)\\n# CLOUDINARY_CLOUD_NAME=your-cloud-name\\n# CLOUDINARY_API_KEY=your-api-key\\n# CLOUDINARY_API_SECRET=your-api-secret');console.log('Created .env.local file. Please update with your actual values.');}else{console.log('.env.local already exists.');}\""
+  },
+  "dependencies": {
+    "@clerk/clerk-sdk-node": "^5.1.6",
+    "@clerk/nextjs": "^5.7.5",
+    "@heroicons/react": "^2.1.1",
+    "@reduxjs/toolkit": "^2.8.2",
+    "@tailwindcss/postcss": "^4.1.11",
+    "axios": "^1.10.0",
+    "bcryptjs": "^2.4.3",
+    "cloudinary": "^2.7.0",
+    "dotenv": "^17.0.1",
+    "framer-motion": "^12.23.0",
+    "inngest": "^3.40.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.16.1",
+    "multer": "1.4.5-lts.1",
+    "next": "15.3.5",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-hook-form": "^7.51.0",
+    "react-redux": "^9.2.0",
+    "react-toastify": "^10.0.4",
+    "redux": "^5.0.1",
+    "stripe": "^14.18.0",
+    "svix": "^1.68.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/forms": "^0.5.7",
+    "autoprefixer": "^10.4.21",
+    "eslint": "^8.56.0",
+    "eslint-config-next": "15.3.5",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^4.1.11"
+  }
+}
