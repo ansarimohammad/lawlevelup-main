@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getAuth, clerkClient } from '@clerk/nextjs';
+import { getAuth } from '@clerk/nextjs/server';
+import { clerkClient } from '@clerk/clerk-sdk-node';
 import { connectToDatabase } from '@/lib/mongodb';
 import User from '@/models/User';
 import { updateUserRole } from '@/lib/auth';
@@ -7,7 +8,8 @@ import { updateUserRole } from '@/lib/auth';
 // Get all users (admin only)
 export async function GET(request) {
   try {
-    const { userId } = getAuth(request); // Use getAuth to get the userId
+    const auth = getAuth(request);
+    const userId = auth.userId;
     
     // Check if user is authenticated
     if (!userId) {
@@ -69,7 +71,8 @@ export async function GET(request) {
 // Update user role (admin only)
 export async function PATCH(request) {
   try {
-    const { userId } = getAuth(request); // Use getAuth to get the userId
+    const auth = getAuth(request);
+    const userId = auth.userId;
     
     // Check if user is authenticated
     if (!userId) {

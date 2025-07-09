@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@clerk/nextjs';
+import { getAuth } from '@clerk/nextjs/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import User from '@/models/User';
 import Course from '@/models/Course';
@@ -7,7 +7,8 @@ import Purchase from '@/models/Purchase';
 
 export async function GET(request) {
   try {
-    const { userId } = auth();
+    const auth = getAuth(request);
+    const userId = auth.userId;
     
     // Check authentication
     if (!userId) {

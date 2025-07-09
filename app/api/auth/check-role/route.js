@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server';
-import { auth, clerkClient } from '@clerk/nextjs';
+import { clerkClient } from '@clerk/clerk-sdk-node';
+import { getAuth } from '@clerk/nextjs/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import User from '@/models/User';
 
 export async function GET(request) {
   try {
     // Get the current user from Clerk
-    const { userId } = auth();
+    const auth = getAuth(request);
+    const userId = auth.userId;
     
     // Check if user is authenticated
     if (!userId) {

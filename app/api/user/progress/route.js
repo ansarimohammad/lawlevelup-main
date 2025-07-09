@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@clerk/nextjs';
+import { getAuth } from '@clerk/nextjs/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import CourseProgress from '@/models/CourseProgress';
 import Course from '@/models/Course';
 
 export async function GET(request) {
   try {
-    const { userId } = auth();
+    const auth = getAuth(request);
+    const userId = auth.userId;
     
     // Check authentication
     if (!userId) {
@@ -89,7 +90,8 @@ export async function GET(request) {
 
 export async function POST(request) {
   try {
-    const { userId } = auth();
+    const auth = getAuth(request);
+    const userId = auth.userId;
     
     // Check authentication
     if (!userId) {
