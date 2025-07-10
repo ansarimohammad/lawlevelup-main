@@ -11,7 +11,7 @@ export default function Footer() {
           <div className="col-span-1">
             <Link href="/">
               <Image
-                src="/images/lawlevelup_logo_dark.png"
+                src="/assets/logos/lawlevelup_logo_dark.png"
                 alt="Law Level Up"
                 width={150}
                 height={40}

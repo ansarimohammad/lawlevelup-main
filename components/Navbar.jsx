@@ -9,6 +9,9 @@ import { useAppSelector } from '@/redux/hooks';
 import { ROLES } from '@/lib/auth-client';
 import { motion } from 'framer-motion';
 
+
+
+
 export default function Navbar() {
   const { isSignedIn, isLoaded } = useUser();
   const pathname = usePathname();
@@ -35,7 +38,7 @@ export default function Navbar() {
     <>
       <nav className="relative w-full bg-white shadow-md">
         {process.env.NODE_ENV === 'development' && (
-          <div className="bg-yellow-100 p-1 text-xs">
+          <div className="bg-yellow-100 text-black p-1 text-xs">
             Role: {userData?.role || 'loading...'} | 
             Loading: {loading ? 'true' : 'false'} | 
             Educator: {hasEducatorAccess ? 'true' : 'false'} |
@@ -47,14 +50,14 @@ export default function Navbar() {
           <div className="flex justify-between items-center h-16">
             {/* Logo */}
             <Link href="/" className="flex items-center space-x-2">
-              <Image 
-                src="/logo.png" 
+              {/* <Image 
+                src="/assets/logos/logo.png" 
                 alt="LawLevelUp Logo" 
                 width={40} 
                 height={40} 
                 className="w-auto h-8"
-              />
-              <span className="text-xl font-bold text-gray-900">LawLevelUp</span>
+              /> */}
+              <img src="/assets/logos/logo.png" alt="LawLevelUp Logo" className="w-auto h-8" />
             </Link>
 
             {/* Desktop Navigation */}

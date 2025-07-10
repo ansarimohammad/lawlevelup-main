@@ -114,7 +114,7 @@ export default async function Home() {
               <div className="absolute -bottom-16 -left-16 w-64 h-64 bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
               <div className="relative">
                 <Image
-                  src="/images/hero-image.png" 
+                  src="/assets/images/hero-image.png" 
                   alt="Law Education" 
                   width={600} 
                   height={400}
@@ -308,30 +308,32 @@ export default async function Home() {
         </div>
       </section>
       
-      {/* Partners Section - New */}
-      <section className="py-16 px-4 bg-white">
+      {/* Trusted Organizations Section */}
+      <section className="py-16 px-4 bg-gray-50">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-10">
-            <h2 className="text-2xl font-semibold text-gray-600">Trusted by Leading Legal Organizations</h2>
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Trusted by Leading Organizations</h2>
+            <div className="w-24 h-1 bg-blue-600 mx-auto"></div>
+            <p className="mt-4 text-gray-600 max-w-2xl mx-auto">Join the community of prestigious organizations that trust LawLevelUp for their legal education needs.</p>
           </div>
-          <div className="flex flex-wrap justify-center items-center gap-12 opacity-70">
-            <div className="w-32 h-12 relative grayscale hover:grayscale-0 transition-all duration-300">
-              <Image src="/images/partner-1.png" alt="Partner" fill className="object-contain" />
+          <div className="flex flex-wrap justify-center items-center gap-x-16 gap-y-10">
+            <div className="w-40 h-16 relative grayscale hover:grayscale-0 transition-all duration-300 hover:scale-110">
+              <Image src="/assets/company-logos/walmart_logo.svg" alt="Walmart" fill className="object-contain" />
             </div>
-            <div className="w-32 h-12 relative grayscale hover:grayscale-0 transition-all duration-300">
-              <Image src="/images/partner-2.png" alt="Partner" fill className="object-contain" />
+            <div className="w-40 h-16 relative grayscale hover:grayscale-0 transition-all duration-300 hover:scale-110">
+              <Image src="/assets/company-logos/accenture_logo.svg" alt="Accenture" fill className="object-contain" />
             </div>
-            <div className="w-32 h-12 relative grayscale hover:grayscale-0 transition-all duration-300">
-              <Image src="/images/partner-3.png" alt="Partner" fill className="object-contain" />
+            <div className="w-40 h-16 relative grayscale hover:grayscale-0 transition-all duration-300 hover:scale-110">
+              <Image src="/assets/company-logos/adobe_logo.svg" alt="Adobe" fill className="object-contain" />
             </div>
-            <div className="w-32 h-12 relative grayscale hover:grayscale-0 transition-all duration-300">
-              <Image src="/images/partner-4.png" alt="Partner" fill className="object-contain" />
+            <div className="w-40 h-16 relative grayscale hover:grayscale-0 transition-all duration-300 hover:scale-110">
+              <Image src="/assets/company-logos/microsoft_logo.svg" alt="Microsoft" fill className="object-contain" />
             </div>
-            <div className="w-32 h-12 relative grayscale hover:grayscale-0 transition-all duration-300">
-              <Image src="/images/partner-5.png" alt="Partner" fill className="object-contain" />
+            <div className="w-40 h-16 relative grayscale hover:grayscale-0 transition-all duration-300 hover:scale-110">
+              <Image src="/assets/company-logos/paypal_logo.svg" alt="PayPal" fill className="object-contain" />
             </div>
           </div>
-    </div>
+        </div>
       </section>
       
       <Footer />
