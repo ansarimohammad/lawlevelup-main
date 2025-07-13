@@ -9,7 +9,7 @@ const courseSchema = new mongoose.Schema({
     discount: Number,
     courseContent: { type: Array, default: [] },
     educator: String,
-    enrolledStudents: { type: Array, default: [] },
+    enrolledStudents: { type: [String], default: [] },
     courseRatings: { type: Array, default: [] }
 }, { 
     timestamps: true,

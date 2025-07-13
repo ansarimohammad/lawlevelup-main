@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 const PurchaseSchema = new mongoose.Schema({
   user: {
-    type: mongoose.Schema.Types.ObjectId,
+    type: String,
     ref: 'User',
     required: true
   },
@@ -23,9 +23,17 @@ const PurchaseSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  status: {
+    type: String,
+    enum: ['pending', 'completed', 'failed', 'refunded'],
+    default: 'pending'
+  },
   purchaseDate: {
     type: Date,
     default: Date.now
+  },
+  paymentDate: {
+    type: Date
   }
 }, { timestamps: true });
 

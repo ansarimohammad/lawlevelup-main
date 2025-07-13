@@ -9,15 +9,18 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata = {
   title: "LawLevelUp - Legal Education Platform",
   description: "Learn law courses and advance your legal career",
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon.ico', sizes: '32x32' },
+    ],
+  },
 };
 
 export default function RootLayout({ children }) {
   return (
     <ClerkProvider>
       <html lang="en">
-        <head>
-          <link rel="icon" href="/favicon.ico" />
-        </head>
         <body className={inter.className}>
           <ReduxProvider>
             <ReduxInitializer />

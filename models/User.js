@@ -24,7 +24,8 @@ const userSchema = new mongoose.Schema({
     default: 'student',
   },
   enrolledCourses: {
-    type: [String],
+    type: [mongoose.Schema.Types.ObjectId],
+    ref: 'Course',
     default: [],
   },
   createdAt: {

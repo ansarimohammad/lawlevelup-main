@@ -3,12 +3,18 @@ import { headers } from 'next/headers';
 import Image from 'next/image';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import EnrollButton from '@/components/EnrollButton';
+import PaymentNotification from '@/components/PaymentNotification';
 
-export default async function CourseDetailPage({ params }) {
+export default async function CourseDetailPage({ params, searchParams }) {
   const { id } = params;
   const headersList = headers();
   const protocol = process.env.NODE_ENV === 'development' ? 'http' : 'https';
   const host = headersList.get('host');
+  
+  // Check if there's a success or canceled parameter in the URL
+  const success = searchParams?.success === 'true';
+  const canceled = searchParams?.canceled === 'true';
 
   try {
     console.log(`Fetching course with ID: ${id}`);
@@ -65,6 +71,7 @@ export default async function CourseDetailPage({ params }) {
 
     return (
       <>
+        <PaymentNotification />
         <Navbar />
         <main className="bg-gradient-to-b from-white to-gray-50">
           {/* Hero Section */}
@@ -176,12 +183,12 @@ export default async function CourseDetailPage({ params }) {
                           Access Course
                         </button>
                       ) : (
-                        <button className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-lg font-medium text-lg transition-colors duration-200 flex items-center justify-center gap-2 shadow-lg">
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                          </svg>
-                          Enroll Now
-                        </button>
+                        <EnrollButton 
+                          courseId={course._id} 
+                          courseTitle={course.courseTitle}
+                          originalPrice={course.coursePrice}
+                          discountedPrice={discountedPrice}
+                        />
                       )}
 
                       <div className="flex flex-col gap-3 text-gray-600">
