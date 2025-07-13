@@ -13,9 +13,7 @@ export default function EnrollButton({ courseId, courseTitle, originalPrice, dis
   // Function to clean up old pending purchases
   const cleanupPendingPurchases = async () => {
     try {
-      const response = await fetch('/api/cleanup/pending-purchases');
-      const data = await response.json();
-      console.log('Cleanup response:', data);
+      await fetch('/api/cleanup/pending-purchases');
     } catch (error) {
       console.error('Error cleaning up pending purchases:', error);
     }
@@ -37,24 +35,7 @@ export default function EnrollButton({ courseId, courseTitle, originalPrice, dis
       // Clean up old pending purchases
       await cleanupPendingPurchases();
       
-      console.log('Enrolling in course:', courseId);
-
-      // First, test if API routes are working
-      console.log('Testing API route with /api/test/purchase');
-      const testResponse = await fetch('/api/test/purchase', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ test: true, courseId }),
-      });
-      
-      console.log('Test response status:', testResponse.status);
-      const testData = await testResponse.json();
-      console.log('Test response data:', testData);
-      
-      // Now make the actual purchase request
-      console.log('Sending request to /api/courses/purchase');
+      // Make the purchase request
       const response = await fetch('/api/courses/purchase', {
         method: 'POST',
         headers: {
@@ -62,21 +43,16 @@ export default function EnrollButton({ courseId, courseTitle, originalPrice, dis
         },
         body: JSON.stringify({ courseId }),
       });
-
-      console.log('Response status:', response.status);
       
       if (!response.ok) {
         const errorData = await response.json();
-        console.error('Error response:', errorData);
         throw new Error(errorData.message || `Failed with status ${response.status}`);
       }
 
       const data = await response.json();
-      console.log('Response data:', data);
       
       if (data.success && data.session_url) {
         // Redirect to Stripe checkout
-        console.log('Redirecting to Stripe checkout:', data.session_url);
         window.location.href = data.session_url;
       } else {
         throw new Error('No session URL returned from server');

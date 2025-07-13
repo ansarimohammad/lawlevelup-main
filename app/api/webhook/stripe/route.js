@@ -24,7 +24,7 @@ export async function POST(request) {
         webhookSecret
       );
     } catch (err) {
-      console.error(`⚠️ Webhook signature verification failed: ${err.message}`);
+      console.error(`Webhook signature verification failed: ${err.message}`);
       return NextResponse.json(
         { success: false, message: 'Webhook signature verification failed' },
         { status: 400 }
@@ -71,7 +71,7 @@ export async function POST(request) {
         const course = await Course.findById(courseId);
         
         if (!user || !course) {
-          console.error(`User or course not found: User=${userId}, Course=${courseId}`);
+          console.error(`User or course not found: User=${clerkId}, Course=${courseId}`);
           return NextResponse.json(
             { success: false, message: 'User or course not found' },
             { status: 404 }
@@ -111,7 +111,6 @@ export async function POST(request) {
           // Continue processing even if Inngest fails
         }
         
-        console.log(`Payment for purchase ${purchaseId} completed successfully`);
         break;
       }
       
@@ -152,7 +151,6 @@ export async function POST(request) {
         purchase.status = 'failed';
         await purchase.save();
         
-        console.log(`Payment for purchase ${purchaseId} failed`);
         break;
       }
       
@@ -175,7 +173,6 @@ export async function POST(request) {
         // Find and delete the purchase record
         await Purchase.findByIdAndDelete(purchaseId);
         
-        console.log(`Deleted expired purchase ${purchaseId}`);
         break;
       }
       

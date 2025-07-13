@@ -20,13 +20,12 @@ export async function GET(request) {
     
     return NextResponse.json({
       success: true,
-      message: `Cleaned up ${result.deletedCount} old pending purchases`,
       deletedCount: result.deletedCount
     });
   } catch (error) {
     console.error('Error cleaning up pending purchases:', error);
     return NextResponse.json(
-      { success: false, message: `Error: ${error.message}` },
+      { success: false, message: error.message },
       { status: 500 }
     );
   }
