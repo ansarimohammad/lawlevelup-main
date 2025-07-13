@@ -65,19 +65,32 @@ export async function GET(request, { params }) {
     // Check if the user is authenticated
     const { userId } = getAuth(request);
     let isPurchased = false;
+    let isEnrolled = false;
 
     if (userId) {
       console.log('Checking purchase status for user:', userId);
       try {
+        // Check if the user has purchased the course
         const purchase = await Purchase.findOne({ 
-          courseId: id, 
-          userId 
+          user: userId,
+          course: course._id,
+          status: 'completed'
         }).lean();
         isPurchased = !!purchase;
-        console.log('Purchase status:', isPurchased ? 'Purchased' : 'Not purchased');
-      } catch (purchaseError) {
-        console.warn('Failed to check purchase status:', purchaseError);
-        // Don't fail the request if purchase check fails
+        
+        // Check if the user is enrolled in the course
+        const user = await User.findOne({ _id: userId }).lean();
+        if (user && user.enrolledCourses) {
+          isEnrolled = user.enrolledCourses.includes(course._id.toString());
+        }
+        
+        console.log('Enrollment status:', {
+          isPurchased: isPurchased ? 'Yes' : 'No',
+          isEnrolled: isEnrolled ? 'Yes' : 'No'
+        });
+      } catch (enrollmentError) {
+        console.warn('Failed to check enrollment status:', enrollmentError);
+        // Don't fail the request if enrollment check fails
       }
     }
 
@@ -98,6 +111,7 @@ export async function GET(request, { params }) {
       ...course,
       _id: course._id.toString(),
       isPurchased,
+      isEnrolled: isPurchased || isEnrolled, // User can access if either purchased or enrolled
       courseContent: course.courseContent || [],
       enrolledStudents: course.enrolledStudents || [],
       courseRatings: course.courseRatings || [],

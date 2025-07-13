@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 
@@ -9,6 +9,40 @@ export default function EnrollButton({ courseId, courseTitle, originalPrice, dis
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [isEnrolled, setIsEnrolled] = useState(false);
+  const [checkingEnrollment, setCheckingEnrollment] = useState(true);
+
+  // Check if user is already enrolled in this course
+  useEffect(() => {
+    const checkEnrollmentStatus = async () => {
+      if (!isLoaded || !isSignedIn) {
+        setCheckingEnrollment(false);
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/user/enrollments', {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          const enrolledCourses = data.enrolledCourses || [];
+          const alreadyEnrolled = enrolledCourses.some(course => course._id === courseId);
+          setIsEnrolled(alreadyEnrolled);
+        }
+      } catch (error) {
+        console.error('Error checking enrollment status:', error);
+      } finally {
+        setCheckingEnrollment(false);
+      }
+    };
+
+    checkEnrollmentStatus();
+  }, [isLoaded, isSignedIn, courseId]);
 
   // Function to clean up old pending purchases
   const cleanupPendingPurchases = async () => {
@@ -25,6 +59,12 @@ export default function EnrollButton({ courseId, courseTitle, originalPrice, dis
     if (!isSignedIn) {
       // Redirect to sign in if not authenticated
       router.push('/auth/sign-in');
+      return;
+    }
+
+    // If already enrolled, redirect to my-enrollments page
+    if (isEnrolled) {
+      router.push('/my-enrollments');
       return;
     }
 
@@ -64,6 +104,35 @@ export default function EnrollButton({ courseId, courseTitle, originalPrice, dis
       setIsLoading(false);
     }
   };
+
+  if (checkingEnrollment) {
+    return (
+      <div className="w-full bg-gray-300 text-white py-3 px-6 rounded-lg font-medium text-lg flex items-center justify-center gap-2 shadow-lg">
+        <svg className="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        Loading...
+      </div>
+    );
+  }
+
+  if (isEnrolled) {
+    return (
+      <div>
+        <button
+          onClick={() => router.push('/my-enrollments')}
+          className="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-6 rounded-lg font-medium text-lg transition-colors duration-200 flex items-center justify-center gap-2 shadow-lg"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Already Enrolled
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div>

@@ -54,7 +54,7 @@ export async function POST(request) {
       );
     }
     
-    // Check if user already purchased this course (only completed purchases)
+    // Check if user already purchased this course (completed purchases)
     const existingCompletedPurchase = await Purchase.findOne({
       user: userId,
       course: course._id,
@@ -64,6 +64,14 @@ export async function POST(request) {
     if (existingCompletedPurchase) {
       return NextResponse.json(
         { success: false, message: 'You have already purchased this course' },
+        { status: 400 }
+      );
+    }
+    
+    // Check if user is already enrolled in the course
+    if (user.enrolledCourses && user.enrolledCourses.includes(course._id.toString())) {
+      return NextResponse.json(
+        { success: false, message: 'You are already enrolled in this course' },
         { status: 400 }
       );
     }
