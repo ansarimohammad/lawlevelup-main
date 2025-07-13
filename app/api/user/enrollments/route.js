@@ -30,10 +30,12 @@ export async function GET(request) {
       });
     }
     
-    // Find course details
+    // Find course details - Include all potentially needed fields
     const courses = await Course.find({ _id: { $in: user.enrolledCourses } })
-      .select('_id title thumbnailUrl shortDescription createdAt')
+      .select('_id title thumbnailUrl shortDescription courseTitle courseDescription courseThumbnail createdAt')
       .lean();
+    
+    console.log("Courses from database:", courses); // Debug log
     
     // Find purchase dates if available
     const purchases = await Purchase.find({ 
@@ -53,15 +55,24 @@ export async function GET(request) {
     
     // Attach purchase date to each course
     const enrolledCourses = courses.map(course => {
-      return {
+      // Map legacy and new field names for compatibility
+      const processedCourse = {
         ...course,
         _id: course._id.toString(),
+        // Ensure both naming conventions are available
+        title: course.title || course.courseTitle || "Untitled Course",
+        thumbnailUrl: course.thumbnailUrl || course.courseThumbnail || null,
+        shortDescription: course.shortDescription || course.courseDescription || "",
         purchaseDate: purchaseDates[course._id.toString()] || course.createdAt
       };
+      
+      return processedCourse;
     });
     
     // Sort by purchase date (newest first)
     enrolledCourses.sort((a, b) => new Date(b.purchaseDate) - new Date(a.purchaseDate));
+    
+    console.log("Processed enrolled courses:", enrolledCourses); // Debug log
     
     return NextResponse.json({
       enrolledCourses

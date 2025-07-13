@@ -19,8 +19,6 @@ export default function ReduxInitializer() {
   useEffect(() => {
     // Only fetch user data if Clerk is loaded and we have a user ID
     if (isLoaded && userId) {
-      console.log('ReduxInitializer: User is authenticated, fetching user data');
-      
       // Set loading state
       dispatch(setLoading(true));
       
@@ -28,55 +26,41 @@ export default function ReduxInitializer() {
       dispatch(fetchUserData(userId))
         .unwrap()
         .then(data => {
-          console.log('ReduxInitializer: User data fetched successfully', {
-            id: data._id,
-            role: data.role,
-            fallback: data._fallback
-          });
+          // Data fetched successfully
           setHasError(false);
         })
         .catch(error => {
-          console.error('ReduxInitializer: Error fetching user data:', error);
           setHasError(true);
           
           // If we've retried less than 3 times, try again after a delay
           if (retryCount < 2) {
             const timeout = setTimeout(() => {
               setRetryCount(prev => prev + 1);
-              console.log(`ReduxInitializer: Retrying fetch (${retryCount + 1}/3)`);
               dispatch(fetchUserData(userId));
             }, 2000); // Wait 2 seconds before retrying
             
             return () => clearTimeout(timeout);
           } else if (retryCount === 2) {
             // On the last retry failure, use fallback data
-            console.warn('ReduxInitializer: All retries failed, using fallback data');
             dispatch(setFallbackUserData(userId));
             setRetryCount(prev => prev + 1);
           }
         });
     } else if (isLoaded && !userId) {
       // If user is not logged in, set loading to false
-      console.log('ReduxInitializer: User is not authenticated');
       dispatch(setLoading(false));
     }
   }, [isLoaded, userId, dispatch, retryCount]);
 
-  // Log errors for debugging
+  // Log when user data changes (only in development)
   useEffect(() => {
-    if (error) {
-      console.error('ReduxInitializer: Redux user data error:', error);
-    }
-  }, [error]);
-
-  // Log when user data changes
-  useEffect(() => {
-    if (userData) {
-      console.log('ReduxInitializer: User data updated in Redux', {
+    if (userData && process.env.NODE_ENV === 'development') {
+      // Only log minimal info to avoid clutter
+      const userInfo = {
         id: userData._id,
         role: userData.role,
         fallback: userData._fallback || userData._local
-      });
+      };
     }
   }, [userData]);
 

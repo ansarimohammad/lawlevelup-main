@@ -1,0 +1,62 @@
+/* Force light mode for enrollments page */
+.enrollmentsPage {
+  background-color: #ffffff !important;
+  color: #171717 !important;
+}
+
+.enrollmentsPage h1,
+.enrollmentsPage h2,
+.enrollmentsPage h3,
+.enrollmentsPage p,
+.enrollmentsPage span {
+  color: inherit;
+}
+
+.enrollmentsPage :global(body) {
+  background-color: #ffffff !important;
+  color: #171717 !important;
+}
+
+/* Override any dark mode styles */
+:global(.dark) .enrollmentsPage,
+:global([data-theme="dark"]) .enrollmentsPage {
+  background-color: #ffffff !important;
+  color: #171717 !important;
+}
+
+.courseCard {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.courseCard:hover {
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  transform: translateY(-4px);
+}
+
+.progressBarBg {
+  background-color: #f3f4f6;
+  height: 0.625rem;
+  border-radius: 9999px;
+}
+
+.progressBarFill {
+  height: 0.625rem;
+  border-radius: 9999px;
+}
+
+.progressBarCompleted {
+  background-color: #10b981;
+}
+
+.progressBarInProgress {
+  background-color: #2563eb;
+}
+
+.progressBarNotStarted {
+  background-color: #d1d5db;
+} 

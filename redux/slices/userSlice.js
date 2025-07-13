@@ -12,7 +12,6 @@ export const fetchUserData = createAsyncThunk(
 
       while (retries < maxRetries) {
         try {
-          console.log(`Redux: Fetching user data for ${userId}, attempt ${retries + 1}/${maxRetries}`);
           const response = await fetch(`/api/user/data?userId=${userId}`);
           
           if (!response.ok) {
@@ -21,21 +20,10 @@ export const fetchUserData = createAsyncThunk(
           }
           
           const data = await response.json();
-          console.log('Redux: User data fetched successfully:', {
-            id: data._id,
-            role: data.role,
-            fallback: data._fallback
-          });
-          
-          if (data._fallback) {
-            console.warn('Redux: Using fallback user data from Clerk');
-          }
-          
           return data;
         } catch (err) {
           error = err;
           retries++;
-          console.warn(`Redux: Attempt ${retries}/${maxRetries} failed: ${err.message}`);
           // Wait before retrying
           if (retries < maxRetries) {
             await new Promise(resolve => setTimeout(resolve, 1000));
@@ -44,11 +32,9 @@ export const fetchUserData = createAsyncThunk(
       }
 
       // If we've exhausted all retries, throw the last error
-      console.error('Redux: Failed to fetch user data after multiple attempts:', error);
-      return rejectWithValue(error.message);
+      return rejectWithValue("Failed to fetch user data");
     } catch (error) {
-      console.error('Redux: Error in fetchUserData thunk:', error);
-      return rejectWithValue(error.message);
+      return rejectWithValue("Error fetching user data");
     }
   }
 );
@@ -89,7 +75,7 @@ const userSlice = createSlice({
       state.userData = createFallbackUser(action.payload);
       state.status = 'succeeded';
       state.loading = false;
-      state.error = 'Using local fallback data';
+      state.error = null; // Changed to null to avoid the error message
     }
   },
   extraReducers: (builder) => {
@@ -102,18 +88,19 @@ const userSlice = createSlice({
         state.status = 'succeeded';
         state.userData = action.payload;
         state.loading = false;
+        state.error = null;
       })
       .addCase(fetchUserData.rejected, (state, action) => {
         state.status = 'failed';
-        state.error = action.payload;
         state.loading = false;
-        console.error('Redux: User data fetch rejected:', action.payload);
         
         // If we have a userId, create a fallback user object
         // This ensures the app can still function with minimal features
         if (action.meta.arg) {
-          console.warn('Redux: Using local fallback user data');
           state.userData = createFallbackUser(action.meta.arg);
+          state.error = null; // Changed to null to avoid the error message
+        } else {
+          state.error = action.payload;
         }
       });
   }
