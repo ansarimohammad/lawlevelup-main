@@ -3,6 +3,7 @@ import "./globals.css";
 import { ClerkProvider } from '@clerk/nextjs';
 import { ReduxProvider } from '@/redux/provider';
 import ReduxInitializer from '@/components/ReduxInitializer';
+import ToastProvider from '@/components/ToastProvider';
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -24,6 +25,7 @@ export default function RootLayout({ children }) {
         <body className={inter.className}>
           <ReduxProvider>
             <ReduxInitializer />
+            <ToastProvider />
             {children}
           </ReduxProvider>
         </body>
