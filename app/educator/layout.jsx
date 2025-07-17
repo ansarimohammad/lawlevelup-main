@@ -14,14 +14,50 @@ export default function EducatorLayout({ children }) {
   
   // Check authentication and role
   useEffect(() => {
-    if (isLoaded) {
-      if (!userId) {
-        router.push('/auth/signin?redirect_url=/educator');
-      } else {
-        setIsLoading(false);
+    const checkUserAccess = async () => {
+      if (isLoaded) {
+        if (!userId) {
+          router.push('/auth/signin?redirect_url=/educator');
+          return;
+        }
+
+        // Verify educator role server-side
+        try {
+          const token = await getToken();
+          const response = await fetch('/api/auth/check-role', {
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          });
+          
+          const data = await response.json();
+          
+          if (!response.ok) {
+            console.error('Role verification failed:', data);
+            router.push('/access-denied');
+            return;
+          }
+          
+          // Ensure the user is an educator or admin
+          if (data.role !== 'educator' && data.role !== 'admin') {
+            console.warn('Non-educator attempted to access educator dashboard:', data.role);
+            router.push('/access-denied');
+            return;
+          }
+          
+          // Skip verification check for now
+          // (Verification page has been removed)
+          
+          setIsLoading(false);
+        } catch (error) {
+          console.error('Error verifying role:', error);
+          router.push('/access-denied');
+        }
       }
-    }
-  }, [isLoaded, userId, router]);
+    };
+    
+    checkUserAccess();
+  }, [isLoaded, userId, router, getToken]);
 
   if (isLoading) {
     return (

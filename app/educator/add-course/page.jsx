@@ -193,7 +193,7 @@ export default function AddCoursePage() {
       formData.append('price', parseFloat(courseData.price));
       formData.append('category', courseData.category);
       formData.append('level', courseData.level);
-      formData.append('isPublished', courseData.isPublished);
+      formData.append('isPublished', courseData.isPublished.toString());
       
       // Add thumbnail if selected
       if (thumbnailInputRef.current?.files[0]) {
@@ -203,21 +203,29 @@ export default function AddCoursePage() {
       // Add chapters and content
       formData.append('content', JSON.stringify(chapters));
       
+      // Console log for debugging
+      console.log('Submitting course data:', {
+        title: courseData.title,
+        description: courseData.description.substring(0, 50) + '...',
+        price: courseData.price,
+        isPublished: courseData.isPublished,
+        chaptersCount: chapters.length
+      });
+      
       // Submit the form
       const response = await fetch('/api/educator/courses', {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        },
-        body: formData
+        body: formData // No need to specify Content-Type, browser sets it automatically with boundary
       });
       
       if (!response.ok) {
         const errorData = await response.json();
+        console.error('API error response:', errorData);
         throw new Error(errorData.error || 'Failed to create course');
       }
       
       const data = await response.json();
+      console.log('Course created successfully:', data);
       setSuccess(true);
       
       // Redirect to the course page after a short delay
@@ -280,14 +288,14 @@ export default function AddCoursePage() {
         </div>
       )}
       
-      <form onSubmit={handleDemoSubmit} className="space-y-8">
+      <form onSubmit={handleSubmit} className="space-y-8">
         {/* Basic Details */}
         <div className="bg-white rounded-lg shadow-sm p-6">
           <h2 className="text-lg font-semibold text-gray-800 mb-4">Basic Details</h2>
           
           <div className="grid grid-cols-1 gap-6">
             <div>
-              <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="title" className="block text-sm font-medium text-gray-800 mb-1">
                 Course Title *
               </label>
               <input
@@ -297,13 +305,14 @@ export default function AddCoursePage() {
                 value={courseData.title}
                 onChange={handleInputChange}
                 required
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                 placeholder="e.g. Criminal Law & Procedure"
+                style={{ '::placeholder': { color: '#9CA3AF' } }}
               />
             </div>
             
             <div>
-              <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="description" className="block text-sm font-medium text-gray-800 mb-1">
                 Course Description *
               </label>
               <textarea
@@ -313,14 +322,15 @@ export default function AddCoursePage() {
                 onChange={handleInputChange}
                 required
                 rows="4"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                 placeholder="Provide a detailed description of your course..."
+                style={{ '::placeholder': { color: '#9CA3AF' } }}
               ></textarea>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
-                <label htmlFor="price" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="price" className="block text-sm font-medium text-gray-800 mb-1">
                   Price (INR) *
                 </label>
                 <input
@@ -332,13 +342,14 @@ export default function AddCoursePage() {
                   required
                   min="0"
                   step="1"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                   placeholder="e.g. 799"
+                  style={{ '::placeholder': { color: '#9CA3AF' } }}
                 />
               </div>
               
               <div>
-                <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="category" className="block text-sm font-medium text-gray-800 mb-1">
                   Category *
                 </label>
                 <select
@@ -347,7 +358,7 @@ export default function AddCoursePage() {
                   value={courseData.category}
                   onChange={handleInputChange}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                 >
                   <option value="law">Law</option>
                   <option value="constitution">Constitutional Law</option>
@@ -363,7 +374,7 @@ export default function AddCoursePage() {
               </div>
               
               <div>
-                <label htmlFor="level" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="level" className="block text-sm font-medium text-gray-800 mb-1">
                   Level *
                 </label>
                 <select
@@ -372,7 +383,7 @@ export default function AddCoursePage() {
                   value={courseData.level}
                   onChange={handleInputChange}
                   required
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900"
                 >
                   <option value="beginner">Beginner</option>
                   <option value="intermediate">Intermediate</option>
@@ -383,7 +394,7 @@ export default function AddCoursePage() {
             </div>
             
             <div>
-              <label htmlFor="thumbnail" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="thumbnail" className="block text-sm font-medium text-gray-800 mb-1">
                 Course Thumbnail
               </label>
               <div className="flex items-center space-x-6">
@@ -434,7 +445,7 @@ export default function AddCoursePage() {
                 onChange={handleInputChange}
                 className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
               />
-              <label htmlFor="isPublished" className="ml-2 block text-sm text-gray-700">
+              <label htmlFor="isPublished" className="ml-2 block text-sm text-gray-800">
                 Publish immediately (otherwise save as draft)
               </label>
             </div>
@@ -470,7 +481,7 @@ export default function AddCoursePage() {
                       value={chapter.title}
                       onChange={(e) => updateChapter(chapter.id, 'title', e.target.value)}
                       placeholder="Chapter Title"
-                      className="border-b border-gray-300 focus:border-blue-500 focus:outline-none py-1 font-medium"
+                      className="border-b border-gray-300 focus:border-blue-500 focus:outline-none py-1 font-medium text-gray-900"
                     />
                   </div>
                   <button
@@ -498,7 +509,7 @@ export default function AddCoursePage() {
                             value={lecture.title}
                             onChange={(e) => updateLecture(chapter.id, lecture.id, 'title', e.target.value)}
                             placeholder="Lecture Title"
-                            className="border-b border-gray-300 focus:border-blue-500 focus:outline-none py-1"
+                            className="border-b border-gray-300 focus:border-blue-500 focus:outline-none py-1 text-gray-900"
                           />
                         </div>
                         <button
@@ -515,13 +526,13 @@ export default function AddCoursePage() {
                       
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-3">
                         <div>
-                          <label className="block text-xs font-medium text-gray-500 mb-1">
+                          <label className="block text-xs font-medium text-gray-700 mb-1">
                             Content Type
                           </label>
                           <select
                             value={lecture.type}
                             onChange={(e) => updateLecture(chapter.id, lecture.id, 'type', e.target.value)}
-                            className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-transparent"
+                            className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-transparent text-gray-900"
                           >
                             <option value="video">Video</option>
                             <option value="text">Text</option>
@@ -530,7 +541,7 @@ export default function AddCoursePage() {
                         
                         {lecture.type === 'video' && (
                           <div>
-                            <label className="block text-xs font-medium text-gray-500 mb-1">
+                            <label className="block text-xs font-medium text-gray-700 mb-1">
                               Video URL (YouTube or direct link)
                             </label>
                             <input
@@ -538,13 +549,13 @@ export default function AddCoursePage() {
                               value={lecture.url}
                               onChange={(e) => updateLecture(chapter.id, lecture.id, 'url', e.target.value)}
                               placeholder="https://..."
-                              className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-transparent"
+                              className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-transparent text-gray-900"
                             />
                           </div>
                         )}
                         
                         <div>
-                          <label className="block text-xs font-medium text-gray-500 mb-1">
+                          <label className="block text-xs font-medium text-gray-700 mb-1">
                             Duration (minutes)
                           </label>
                           <input
@@ -553,7 +564,7 @@ export default function AddCoursePage() {
                             onChange={(e) => updateLecture(chapter.id, lecture.id, 'duration', e.target.value)}
                             placeholder="e.g. 10"
                             min="1"
-                            className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-transparent"
+                            className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-transparent text-gray-900"
                           />
                         </div>
                         
@@ -565,7 +576,7 @@ export default function AddCoursePage() {
                             onChange={(e) => updateLecture(chapter.id, lecture.id, 'isPreview', e.target.checked)}
                             className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                           />
-                          <label htmlFor={`preview-${lecture.id}`} className="ml-2 block text-xs text-gray-700">
+                          <label htmlFor={`preview-${lecture.id}`} className="ml-2 block text-sm text-gray-800">
                             Available as free preview
                           </label>
                         </div>
@@ -573,14 +584,14 @@ export default function AddCoursePage() {
                       
                       {lecture.type === 'text' && (
                         <div>
-                          <label className="block text-xs font-medium text-gray-500 mb-1">
+                          <label className="block text-xs font-medium text-gray-700 mb-1">
                             Content
                           </label>
                           <textarea
                             value={lecture.content}
                             onChange={(e) => updateLecture(chapter.id, lecture.id, 'content', e.target.value)}
                             rows="3"
-                            className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-transparent"
+                            className="w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-transparent text-gray-900"
                             placeholder="Enter lecture content here..."
                           ></textarea>
                         </div>

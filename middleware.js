@@ -32,15 +32,35 @@ export default clerkMiddleware({
     // If the user is authenticated, check role-based access for certain paths
     if (auth.userId) {
       const userRole = auth.sessionClaims?.metadata?.role || 'student';
+      const privateMetadata = auth.sessionClaims?.metadata || {};
       
       // Admin routes protection
       if (url.pathname.startsWith('/admin') && userRole !== 'admin') {
-        return NextResponse.redirect(new URL('/', req.url));
+        // Log unauthorized access attempts for security auditing
+        console.warn(`Unauthorized admin access attempt: ${auth.userId} with role ${userRole}`);
+        return NextResponse.redirect(new URL('/access-denied', req.url));
       }
       
-      // Educator routes protection
-      if (url.pathname.startsWith('/educator') && userRole !== 'educator' && userRole !== 'admin') {
-        return NextResponse.redirect(new URL('/', req.url));
+      // Educator routes protection - strict checking
+      if (url.pathname.startsWith('/educator')) {
+        if (userRole !== 'educator' && userRole !== 'admin') {
+          // Log unauthorized access attempts for security auditing
+          console.warn(`Unauthorized educator access attempt: ${auth.userId} with role ${userRole}`);
+          return NextResponse.redirect(new URL('/access-denied', req.url));
+        }
+        
+        // Skip verification check for now
+        // (Verification page has been removed)
+      }
+      
+      // Protect API routes for educator
+      if (url.pathname.startsWith('/api/educator')) {
+        if (userRole !== 'educator' && userRole !== 'admin') {
+          return new Response(JSON.stringify({ error: 'Access denied' }), {
+            status: 403,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
       }
     }
 
