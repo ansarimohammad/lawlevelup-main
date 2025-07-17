@@ -8,6 +8,7 @@ export default clerkMiddleware({
     '/auth/:path*',  // Allow all auth paths for Clerk
     '/courses',
     '/courses/(.*)',
+    '/courses/[id]/learn',  // Add specific learn page path
     '/contact',
     '/api/webhook/clerk',
     '/api/webhook/stripe',

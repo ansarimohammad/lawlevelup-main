@@ -1,4 +1,5 @@
 import { useDispatch, useSelector } from 'react-redux';
 
-export const useAppDispatch = useDispatch;
-export const useAppSelector = useSelector; 
+// Create proper typed hooks instead of exporting function references
+export const useAppDispatch = () => useDispatch();
+export const useAppSelector = (selector) => useSelector(selector); 

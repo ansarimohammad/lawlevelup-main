@@ -81,7 +81,15 @@ export async function GET(request, { params }) {
         // Check if the user is enrolled in the course
         const user = await User.findOne({ _id: userId }).lean();
         if (user && user.enrolledCourses) {
-          isEnrolled = user.enrolledCourses.includes(course._id.toString());
+          // Convert enrolledCourses to strings for comparison if they're ObjectIds
+          isEnrolled = user.enrolledCourses.some(courseId => 
+            courseId.toString() === course._id.toString()
+          );
+        }
+        
+        // Also check the course's enrolledStudents array
+        if (course.enrolledStudents && Array.isArray(course.enrolledStudents)) {
+          isEnrolled = isEnrolled || course.enrolledStudents.includes(userId);
         }
         
         console.log('Enrollment status:', {
