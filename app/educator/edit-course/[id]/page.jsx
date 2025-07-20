@@ -482,8 +482,14 @@ export default function EditCoursePage({ params }) {
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                       <option value="law">Law</option>
-                      <option value="business">Business</option>
-                      <option value="technology">Technology</option>
+                      <option value="constitution">Constitutional Law</option>
+                      <option value="criminal">Criminal Law</option>
+                      <option value="civil">Civil Law</option>
+                      <option value="corporate">Corporate Law</option>
+                      <option value="intellectual">Intellectual Property</option>
+                      <option value="international">International Law</option>
+                      <option value="environmental">Environmental Law</option>
+                      <option value="tax">Tax Law</option>
                       <option value="other">Other</option>
                     </select>
                   </div>

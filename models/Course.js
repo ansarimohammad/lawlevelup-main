@@ -7,6 +7,8 @@ const courseSchema = new mongoose.Schema({
     coursePrice: Number,
     isPublished: { type: Boolean, default: true },
     discount: Number,
+    courseCategory: { type: String, default: 'law' },
+    courseLevel: { type: String, default: 'beginner' },
     courseContent: { type: Array, default: [] },
     educator: String,
     enrolledStudents: { type: [String], default: [] },

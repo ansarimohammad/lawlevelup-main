@@ -134,6 +134,8 @@ export async function GET(request) {
         discount: course.discount || 0,
         isPublished: course.isPublished || false,
         courseThumbnail: course.courseThumbnail,
+        courseCategory: course.courseCategory || 'law',
+        courseLevel: course.courseLevel || 'beginner',
         courseContent: course.courseContent || [],
         educator: course.educator,
         createdAt: course.createdAt,
