@@ -22,10 +22,13 @@ export async function GET(request) {
     // Extract query parameters for pagination and filtering
     const page = parseInt(url.searchParams.get('page') || '1');
     const limit = parseInt(url.searchParams.get('limit') || '10');
-    const category = url.searchParams.get('category');
+    const category = url.searchParams.get('courseCategory') || url.searchParams.get('category');
     const search = url.searchParams.get('search');
     const sortBy = url.searchParams.get('sortBy') || 'createdAt';
     const sortOrder = url.searchParams.get('sortOrder') === 'asc' ? 1 : -1;
+
+    // Log the sorting parameters for debugging
+    console.log(`Sorting by: ${sortBy}, order: ${sortOrder}`);
     
     const skip = (page - 1) * limit;
     
@@ -42,7 +45,7 @@ export async function GET(request) {
     let query = { isPublished: true };
     
     if (category) {
-      query.category = category;
+      query.courseCategory = category;
     }
     
     if (search) {
@@ -57,12 +60,47 @@ export async function GET(request) {
     // Execute the query with pagination
     let courses;
     try {
-      courses = await Course.find(query)
-        .sort({ [sortBy]: sortOrder })
-        .skip(skip)
-        .limit(limit)
-        .select('-courseContent') // Exclude detailed content for list view
-        .lean();
+      // Create a sort object with primary sort and secondary sort for consistency
+      let sortObject = { [sortBy]: sortOrder };
+      
+      // Always include a secondary sort by _id to ensure consistent ordering
+      if (sortBy !== '_id') {
+        sortObject._id = -1; // Default to newest if primary sort is the same
+      }
+      
+      // Handle special case for rating which is calculated, not stored directly
+      if (sortBy === 'rating') {
+        // For rating, we'll have to sort after fetching
+        courses = await Course.find(query)
+          .sort({ createdAt: -1 }) // Default sort by newest
+          .skip(skip)
+          .limit(limit)
+          .select('-courseContent')
+          .lean();
+          
+        // Calculate average ratings for each course
+        courses = courses.map(course => {
+          const ratings = course.courseRatings || [];
+          const avgRating = ratings.length > 0
+            ? ratings.reduce((sum, r) => sum + r.rating, 0) / ratings.length
+            : 0;
+          return { ...course, avgRating };
+        });
+        
+        // Sort by the calculated rating
+        courses.sort((a, b) => {
+          return sortOrder === -1
+            ? b.avgRating - a.avgRating || b._id.toString().localeCompare(a._id.toString()) 
+            : a.avgRating - b.avgRating || b._id.toString().localeCompare(a._id.toString());
+        });
+      } else {
+        courses = await Course.find(query)
+          .sort(sortObject)
+          .skip(skip)
+          .limit(limit)
+          .select('-courseContent')
+          .lean();
+      }
       
       console.log(`Found ${courses.length} courses`);
     } catch (queryError) {

@@ -13,6 +13,19 @@ export default function CourseCard({ course }) {
   const discountedPrice = coursePrice - (coursePrice * discount / 100);
   const hasDiscount = discount > 0;
   
+  const categoryLabels = {
+    'law': 'Law',
+    'constitution': 'Constitutional Law',
+    'criminal': 'Criminal Law',
+    'civil': 'Civil Law',
+    'corporate': 'Corporate Law',
+    'intellectual': 'Intellectual Property',
+    'international': 'International Law',
+    'environmental': 'Environmental Law',
+    'tax': 'Tax Law',
+    'other': 'Other'
+  };
+  
   const calculateRating = (course) => {
     const ratings = course.courseRatings || [];
     if (ratings.length === 0) return 0;
@@ -41,10 +54,13 @@ export default function CourseCard({ course }) {
       </div>
       
       <div className="p-4">
-        <div className="min-h-[10px]">
+        <div className="flex justify-between items-start mb-2">
           <h3 className="text-lg font-semibold text-gray-900 line-clamp-2">
             {course.courseTitle}
           </h3>
+          <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-md">
+            {categoryLabels[course.courseCategory] || 'Law'}
+          </span>
         </div>
 
         <p className="text-sm text-gray-600 mt-2 mb-3">

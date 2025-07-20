@@ -27,20 +27,34 @@ export default function CoursesList() {
   
   // Categories for the filter
   const categories = [
-    'Business Law',
-    'Constitutional Law',
-    'Criminal Law',
-    'Family Law',
-    'Human Rights',
-    'Intellectual Property',
-    'International Law',
-    'Legal Writing',
-    'Tax Law'
+    'law',
+    'constitution',
+    'criminal',
+    'civil',
+    'corporate',
+    'intellectual',
+    'international',
+    'environmental',
+    'tax',
+    'other'
   ];
+  
+  const categoryLabels = {
+    'law': 'Law',
+    'constitution': 'Constitutional Law',
+    'criminal': 'Criminal Law',
+    'civil': 'Civil Law',
+    'corporate': 'Corporate Law',
+    'intellectual': 'Intellectual Property',
+    'international': 'International Law',
+    'environmental': 'Environmental Law',
+    'tax': 'Tax Law',
+    'other': 'Other'
+  };
   
   useEffect(() => {
     fetchCourses();
-  }, [filters.page, filters.category, filters.search, filters.sortBy, filters.sortOrder]);
+  }, [pagination.page, filters.category, filters.search, filters.sortBy, filters.sortOrder]);
   
   const fetchCourses = async () => {
     setIsLoading(true);
@@ -51,16 +65,19 @@ export default function CoursesList() {
       params.append('page', pagination.page);
       params.append('limit', 9);
       
-      if (filters.category) params.append('category', filters.category);
+      if (filters.category) params.append('courseCategory', filters.category);
       if (filters.search) params.append('search', filters.search);
       if (filters.sortBy) params.append('sortBy', filters.sortBy);
       if (filters.sortOrder) params.append('sortOrder', filters.sortOrder);
+      
+      console.log('Fetching courses with params:', params.toString());
       
       const response = await fetch(`/api/courses?${params.toString()}`);
       
       if (!response.ok) throw new Error('Failed to fetch courses');
       
       const data = await response.json();
+      console.log('Courses received:', data.courses.length);
       setCourses(data.courses);
       setPagination(data.pagination);
     } catch (err) {
@@ -97,7 +114,26 @@ export default function CoursesList() {
   
   const handlePageChange = (newPage) => {
     if (newPage < 1 || newPage > pagination.totalPages) return;
+    console.log('Changing page to:', newPage);
     setPagination(prev => ({ ...prev, page: newPage }));
+  };
+
+  const calculateRating = (course) => {
+    const ratings = course.courseRatings || [];
+    if (ratings.length === 0) return 0;
+    const sum = ratings.reduce((total, rating) => total + rating.rating, 0);
+    return (sum / ratings.length).toFixed(1);
+  };
+  
+  // Clear all filters and reset to defaults
+  const clearFilters = () => {
+    setFilters({
+      category: '',
+      search: '',
+      sortBy: 'createdAt',
+      sortOrder: 'desc'
+    });
+    setPagination(prev => ({ ...prev, page: 1 }));
   };
   
   return (
@@ -154,8 +190,8 @@ export default function CoursesList() {
                   >
                 <option value="createdAt-desc">Latest Courses</option>
                 <option value="createdAt-asc">Oldest Courses</option>
-                    <option value="price-asc">Price: Low to High</option>
-                    <option value="price-desc">Price: High to Low</option>
+                    <option value="coursePrice-asc">Price: Low to High</option>
+                    <option value="coursePrice-desc">Price: High to Low</option>
                 <option value="rating-desc">Top Rated</option>
                   </select>
                 </div>
@@ -186,7 +222,7 @@ export default function CoursesList() {
                       : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                   }`}
                 >
-                  {category}
+                  {categoryLabels[category]}
                 </motion.button>
               ))}
             </div>
@@ -243,15 +279,7 @@ export default function CoursesList() {
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                  onClick={() => {
-                    setFilters({
-                      category: '',
-                      search: '',
-                      sortBy: 'createdAt',
-                      sortOrder: 'desc'
-                    });
-                    setPagination(prev => ({ ...prev, page: 1 }));
-                  }}
+                  onClick={clearFilters}
                 className="px-6 py-3 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors duration-200 shadow-lg"
                 >
                   Clear Filters
