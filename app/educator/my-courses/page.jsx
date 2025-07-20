@@ -56,76 +56,7 @@ export default function MyCourses() {
     }
   }, [getToken, userId, currentPage]);
 
-  // Generate demo data when API endpoints are not available yet
-  useEffect(() => {
-    if (loading && !error) {
-      // Simulate API response with demo data
-      setTimeout(() => {
-        const demoCourses = [
-          {
-            _id: '1',
-            courseTitle: 'Criminal Law & Procedure',
-            courseDescription: 'A comprehensive course on criminal law principles and procedures.',
-            courseThumbnail: 'https://res.cloudinary.com/demo/image/upload/v1580125016/samples/landscapes/nature-mountains.jpg',
-            coursePrice: 799,
-            discount: 10,
-            isPublished: true,
-            enrolledStudents: Array(15).fill('').map((_, i) => `student-${i}`),
-            createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
-          },
-          {
-            _id: '2',
-            courseTitle: 'Constitutional Law Basics',
-            courseDescription: 'Fundamental principles of constitutional law and interpretation.',
-            courseThumbnail: 'https://res.cloudinary.com/demo/image/upload/v1580125016/samples/landscapes/beach-boat.jpg',
-            coursePrice: 599,
-            discount: 0,
-            isPublished: true,
-            enrolledStudents: Array(23).fill('').map((_, i) => `student-${i}`),
-            createdAt: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString()
-          },
-          {
-            _id: '3',
-            courseTitle: 'Legal Research Fundamentals',
-            courseDescription: 'Learn effective legal research techniques and methodologies.',
-            courseThumbnail: 'https://res.cloudinary.com/demo/image/upload/v1580125016/samples/food/spices.jpg',
-            coursePrice: 499,
-            discount: 15,
-            isPublished: true,
-            enrolledStudents: Array(9).fill('').map((_, i) => `student-${i}`),
-            createdAt: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000).toISOString()
-          },
-          {
-            _id: '4',
-            courseTitle: 'Property Law',
-            courseDescription: 'Comprehensive guide to property law, rights, and regulations.',
-            courseThumbnail: 'https://res.cloudinary.com/demo/image/upload/v1580125016/samples/animals/cat.jpg',
-            coursePrice: 699,
-            discount: 5,
-            isPublished: false,
-            enrolledStudents: [],
-            createdAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString()
-          },
-          {
-            _id: '5',
-            courseTitle: 'Legal Ethics',
-            courseDescription: 'Ethical considerations and responsibilities in legal practice.',
-            courseThumbnail: 'https://res.cloudinary.com/demo/image/upload/v1580125016/samples/people/kitchen-bar.jpg',
-            coursePrice: 399,
-            discount: 0,
-            isPublished: true,
-            enrolledStudents: Array(5).fill('').map((_, i) => `student-${i}`),
-            createdAt: new Date(Date.now() - 75 * 24 * 60 * 60 * 1000).toISOString()
-          }
-        ];
-        
-        setCourses(demoCourses);
-        setFilteredCourses(demoCourses);
-        setTotalPages(1);
-        setLoading(false);
-      }, 1000);
-    }
-  }, [loading, error]);
+  
 
   // Filter courses based on search query
   useEffect(() => {
@@ -193,14 +124,17 @@ export default function MyCourses() {
       setUpdatingCourse(course._id);
       
       const token = await getToken();
+      
+      // Create FormData object for the request
+      const formData = new FormData();
+      formData.append('isPublished', (!course.isPublished).toString());
+      
       const response = await fetch(`/api/educator/courses/${course._id}`, {
         method: 'PUT',
         headers: {
-          'Content-Type': 'application/json'
+          'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({
-          isPublished: !course.isPublished
-        })
+        body: formData
       });
       
       if (!response.ok) {

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import Course from '@/models/Course';
 import { currentUser } from '@clerk/nextjs/server';
+import { uploadToCloudinary } from '@/lib/cloudinary';
 
 // Get course by ID
 export async function GET(request, { params }) {
@@ -80,8 +81,8 @@ export async function PUT(request, { params }) {
     // Skip verification check for now
     // (Verification check has been removed)
 
-    // Get course updates from request
-    const updates = await request.json();
+    // Process form data
+    const formData = await request.formData();
     
     // Connect to database
     await connectToDatabase();
@@ -93,13 +94,81 @@ export async function PUT(request, { params }) {
       return NextResponse.json({ error: 'Course not found or you do not have permission to edit it' }, { status: 404 });
     }
 
-    // Apply updates
-    Object.assign(course, updates);
-    await course.save();
+    // Create an updates object to track what needs to be updated
+    const updates = {};
+
+    // Only update fields that are provided in the request
+    if (formData.has('title')) {
+      updates.courseTitle = formData.get('title');
+    }
+    
+    if (formData.has('description')) {
+      updates.courseDescription = formData.get('description');
+    }
+    
+    if (formData.has('price')) {
+      updates.coursePrice = parseFloat(formData.get('price')) || 0;
+    }
+    
+    if (formData.has('category')) {
+      updates.courseCategory = formData.get('category');
+    }
+    
+    if (formData.has('level')) {
+      updates.courseLevel = formData.get('level');
+    }
+    
+    if (formData.has('isPublished')) {
+      updates.isPublished = formData.get('isPublished') === 'true';
+    }
+    
+    if (formData.has('discount')) {
+      updates.discount = parseInt(formData.get('discount')) || 0;
+    }
+    
+    // Get course content JSON if provided
+    const contentString = formData.get('content');
+    if (contentString) {
+      try {
+        updates.courseContent = JSON.parse(contentString);
+      } catch (e) {
+        console.error('Error parsing course content:', e);
+        return NextResponse.json({ error: 'Invalid course content format' }, { status: 400 });
+      }
+    }
+
+    // Check if there's a thumbnail to upload
+    const thumbnail = formData.get('thumbnail');
+    if (thumbnail && thumbnail.size > 0) {
+      try {
+        // Upload to Cloudinary
+        const uploadResult = await uploadToCloudinary(thumbnail, {
+          folder: 'course-thumbnails',
+          resource_type: 'image'
+        });
+        
+        if (uploadResult && uploadResult.secure_url) {
+          updates.courseThumbnail = uploadResult.secure_url;
+        }
+      } catch (error) {
+        console.error('Error uploading thumbnail:', error);
+        // Continue with update even if thumbnail upload fails
+      }
+    }
+
+    // Update timestamps
+    updates.updatedAt = new Date();
+    
+    // Apply updates using $set to only update the fields that were provided
+    const result = await Course.findByIdAndUpdate(
+      id,
+      { $set: updates },
+      { new: true } // Return the updated document
+    );
 
     return NextResponse.json({ 
       message: 'Course updated successfully',
-      course
+      course: result
     });
   } catch (error) {
     console.error('Error updating course:', error);

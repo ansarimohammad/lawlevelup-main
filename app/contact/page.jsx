@@ -86,8 +86,8 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <h3 className="text-lg font-medium text-gray-900">Our Location</h3>
-                    <p className="mt-1 text-gray-600">123 Legal Avenue, Jurisprudence Tower</p>
-                    <p className="text-gray-600">New York, NY 10001</p>
+                    <p className="mt-1 text-gray-600">Lawlevelup offices,6th floor, Aditya High Street</p>
+                    <p className="text-gray-600">Ghaziabad, Uttar Pradesh, India</p>
                   </div>
                 </div>
 
