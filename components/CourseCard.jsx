@@ -93,11 +93,11 @@ export default function CourseCard({ course }) {
         <div className="mt-4 flex items-center justify-between">
           <div>
             <div className="text-xl font-bold text-gray-900">
-              {currency}{discountedPrice.toFixed(2)}
+              {currency}{discountedPrice.toFixed(0)}
             </div>
             {hasDiscount && (
               <div className="text-sm text-gray-500 line-through">
-                {currency}{coursePrice.toFixed(2)}
+                {currency}{coursePrice.toFixed(0)}
               </div>
             )}
           </div>
