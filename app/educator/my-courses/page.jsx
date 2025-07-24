@@ -318,7 +318,7 @@ export default function MyCourses() {
                         </div>
                         
                         <div>
-                          <p className="text-sm text-gray-500">Students</p>
+                          <p className="text-sm text-gray-500">Enrolled Students</p>
                           <p className="text-lg font-medium text-gray-900">
                             {course.enrolledStudents?.length || 0}
                           </p>

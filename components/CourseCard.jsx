@@ -56,10 +56,14 @@ export default function CourseCard({ course }) {
       <div className="p-4">
         <div className="flex justify-between items-start mb-2">
           <h3 className="text-lg font-semibold text-gray-900 line-clamp-2">
-            {course.courseTitle}
+            {course.courseTitle.length > 30
+              ? course.courseTitle.slice(0, 30) + '...'
+              : course.courseTitle}
           </h3>
           <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-md">
-            {categoryLabels[course.courseCategory] || 'Law'}
+            {(categoryLabels[course.courseCategory] || 'Law').length > 10
+              ? (categoryLabels[course.courseCategory] || 'Law').slice(0, 10) + '…'
+              : (categoryLabels[course.courseCategory] || 'Law')}
           </span>
         </div>
 
