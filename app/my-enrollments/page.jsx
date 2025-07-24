@@ -11,6 +11,7 @@ import { ROLES } from '@/lib/auth-client';
 export default function MyEnrollmentsPage() {
   const [enrolledCourses, setEnrolledCourses] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [progressData, setProgressData] = useState({});
   const { getToken } = useAuth();
   const router = useRouter();
@@ -19,6 +20,8 @@ export default function MyEnrollmentsPage() {
   const fetchEnrolledCourses = async () => {
     try {
       setIsLoading(true);
+      setError(null);
+      
       const token = await getToken();
       const response = await fetch('/api/user/enrollments', {
         method: 'GET',
@@ -29,20 +32,30 @@ export default function MyEnrollmentsPage() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to fetch enrolled courses');
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to fetch enrolled courses');
       }
 
       const data = await response.json();
-      setEnrolledCourses(data.enrolledCourses || []);
+      console.log("Enrolled courses data:", data); // Debug log
       
-      // After fetching courses, get progress for each one
-      if (data.enrolledCourses && data.enrolledCourses.length > 0) {
-        await fetchProgressForCourses(data.enrolledCourses);
+      if (data.enrolledCourses && Array.isArray(data.enrolledCourses)) {
+        setEnrolledCourses(data.enrolledCourses);
+        
+        // After fetching courses, get progress for each one
+        if (data.enrolledCourses.length > 0) {
+          await fetchProgressForCourses(data.enrolledCourses);
+        } else {
+          setIsLoading(false);
+        }
       } else {
+        console.error("Invalid enrolledCourses data:", data);
+        setEnrolledCourses([]);
         setIsLoading(false);
       }
     } catch (error) {
       console.error('Error fetching enrolled courses:', error);
+      setError(error.message || 'Failed to fetch enrolled courses');
       setIsLoading(false);
     }
   };
@@ -52,20 +65,25 @@ export default function MyEnrollmentsPage() {
     try {
       const token = await getToken();
       const progressPromises = courses.map(async (course) => {
-        const response = await fetch(`/api/user/progress?courseId=${course._id}`, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        
-        if (!response.ok) {
+        try {
+          const response = await fetch(`/api/user/progress?courseId=${course._id}`, {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+          });
+          
+          if (!response.ok) {
+            return { courseId: course._id, progress: { percentage: 0 } };
+          }
+          
+          const data = await response.json();
+          return { courseId: course._id, progress: data.progress };
+        } catch (err) {
+          console.error(`Error fetching progress for course ${course._id}:`, err);
           return { courseId: course._id, progress: { percentage: 0 } };
         }
-        
-        const data = await response.json();
-        return { courseId: course._id, progress: data.progress };
       });
       
       const progressResults = await Promise.all(progressPromises);
@@ -88,10 +106,34 @@ export default function MyEnrollmentsPage() {
     fetchEnrolledCourses();
   }, []);
 
+  const refreshEnrollments = () => {
+    fetchEnrolledCourses();
+  };
+
   return (
     <ProtectedRoute requiredRole={ROLES.STUDENT}>
       <main className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-8">My Enrollments</h1>
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="text-3xl font-bold">My Enrollments</h1>
+          <button 
+            onClick={refreshEnrollments}
+            className="bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-2 px-4 rounded-md transition-colors flex items-center"
+          >
+            <span>Refresh</span>
+          </button>
+        </div>
+
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-6">
+            <p>{error}</p>
+            <button 
+              onClick={refreshEnrollments} 
+              className="text-red-700 underline mt-2"
+            >
+              Try Again
+            </button>
+          </div>
+        )}
 
         {isLoading ? (
           <div className="flex justify-center items-center h-64">
@@ -113,7 +155,7 @@ export default function MyEnrollmentsPage() {
               <div key={course._id} className="bg-white rounded-lg shadow-md overflow-hidden">
                 <div className="relative h-48">
                   <Image
-                    src={course.thumbnailUrl || '/images/course-placeholder.jpg'}
+                    src={course.thumbnailUrl || '/assets/images/course-placeholder.jpg'}
                     alt={course.title}
                     fill
                     className="object-cover"
@@ -122,6 +164,13 @@ export default function MyEnrollmentsPage() {
                 <div className="p-6">
                   <h3 className="text-xl font-semibold mb-2">{course.title}</h3>
                   <p className="text-gray-500 mb-4">{course.shortDescription}</p>
+                  
+                  {/* Level */}
+                  <div className="mb-4">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                      {course.level || 'Beginner'}
+                    </span>
+                  </div>
                   
                   {/* Progress bar */}
                   <div className="mb-4">

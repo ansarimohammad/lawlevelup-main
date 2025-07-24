@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAuth } from '@clerk/nextjs/server';
 import { connectToDatabase } from '@/lib/mongodb';
-import User from '@/models/User';
 import Course from '@/models/Course';
 import Purchase from '@/models/Purchase';
 
@@ -21,56 +20,61 @@ export async function GET(request) {
     // Connect to database
     await connectToDatabase();
     
-    // Find the user to get enrolled courses
-    const user = await User.findById(userId).lean();
+    // Find completed purchases for this user
+    const purchases = await Purchase.find({ 
+      user: userId,
+      status: 'completed' 
+    }).lean();
     
-    if (!user || !Array.isArray(user.enrolledCourses) || user.enrolledCourses.length === 0) {
+    console.log("Purchases found:", purchases.length); // Debug log
+    
+    if (!purchases || purchases.length === 0) {
       return NextResponse.json({
         enrolledCourses: []
       });
     }
     
-    // Find course details - Include all potentially needed fields
-    const courses = await Course.find({ _id: { $in: user.enrolledCourses } })
-      .select('_id title thumbnailUrl shortDescription courseTitle courseDescription courseThumbnail createdAt')
+    // Extract course IDs from purchases
+    const courseIds = purchases.map(purchase => purchase.course);
+    
+    console.log("Course IDs from purchases:", courseIds); // Debug log
+    
+    // Find course details
+    const courses = await Course.find({ _id: { $in: courseIds } })
+      .select('_id courseTitle courseThumbnail courseDescription coursePrice courseLevel')
       .lean();
     
     console.log("Courses from database:", courses); // Debug log
     
-    // Find purchase dates if available
-    const purchases = await Purchase.find({ 
-      user: userId,
-      course: { $in: user.enrolledCourses }
-    }).lean();
-    
     // Create a map of purchase dates by course ID
     const purchaseDates = {};
-    if (purchases && purchases.length > 0) {
-      purchases.forEach(purchase => {
-        if (purchase.course && purchase.purchaseDate) {
-          purchaseDates[purchase.course.toString()] = purchase.purchaseDate;
-        }
-      });
-    }
+    purchases.forEach(purchase => {
+      if (purchase.course) {
+        const courseIdStr = purchase.course.toString();
+        purchaseDates[courseIdStr] = purchase.purchaseDate || purchase.createdAt;
+      }
+    });
     
-    // Attach purchase date to each course
+    // Map courses with normalized field names and purchase dates
     const enrolledCourses = courses.map(course => {
-      // Map legacy and new field names for compatibility
-      const processedCourse = {
-        ...course,
-        _id: course._id.toString(),
-        // Ensure both naming conventions are available
-        title: course.title || course.courseTitle || "Untitled Course",
-        thumbnailUrl: course.thumbnailUrl || course.courseThumbnail || null,
-        shortDescription: course.shortDescription || course.courseDescription || "",
-        purchaseDate: purchaseDates[course._id.toString()] || course.createdAt
+      const courseId = course._id.toString();
+      return {
+        _id: courseId,
+        title: course.courseTitle || "Untitled Course",
+        thumbnailUrl: course.courseThumbnail || null,
+        shortDescription: course.courseDescription || "",
+        price: course.coursePrice || 0,
+        level: course.courseLevel || "beginner",
+        purchaseDate: purchaseDates[courseId] || null
       };
-      
-      return processedCourse;
     });
     
     // Sort by purchase date (newest first)
-    enrolledCourses.sort((a, b) => new Date(b.purchaseDate) - new Date(a.purchaseDate));
+    enrolledCourses.sort((a, b) => {
+      if (!a.purchaseDate) return 1;
+      if (!b.purchaseDate) return -1;
+      return new Date(b.purchaseDate) - new Date(a.purchaseDate);
+    });
     
     console.log("Processed enrolled courses:", enrolledCourses); // Debug log
     
@@ -81,7 +85,7 @@ export async function GET(request) {
   } catch (error) {
     console.error('Error fetching enrolled courses:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: 'Internal server error', message: error.message },
       { status: 500 }
     );
   }
