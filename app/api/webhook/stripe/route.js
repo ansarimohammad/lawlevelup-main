@@ -3,8 +3,7 @@ import Stripe from 'stripe';
 import { connectToDatabase } from '@/lib/mongodb';
 import Purchase from '@/models/Purchase';
 import Course from '@/models/Course';
-import User from '@/models/User';
-import { inngest } from '@/lib/inngest';
+import User from '@/models/User-client';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -53,7 +52,15 @@ export async function POST(request) {
           );
         }
         
-        const { purchaseId, courseId, clerkId } = session.data[0].metadata;
+        const metadata = session.data[0].metadata;
+        const { purchaseId, courseId, userId } = metadata;
+        
+        console.log('Webhook processing payment for:', {
+          paymentIntentId,
+          purchaseId,
+          courseId,
+          userId
+        });
         
         // Find the purchase record
         const purchase = await Purchase.findById(purchaseId);
@@ -67,13 +74,13 @@ export async function POST(request) {
         }
         
         // Find the user and course
-        const user = await User.findOne({ _id: clerkId });
+        const user = await User.findOne({ userId });
         const course = await Course.findById(courseId);
         
-        if (!user || !course) {
-          console.error(`User or course not found: User=${clerkId}, Course=${courseId}`);
+        if (!course) {
+          console.error(`Course not found: Course=${courseId}`);
           return NextResponse.json(
-            { success: false, message: 'User or course not found' },
+            { success: false, message: 'Course not found' },
             { status: 404 }
           );
         }
@@ -84,104 +91,56 @@ export async function POST(request) {
         purchase.paymentDate = new Date();
         await purchase.save();
         
-        // Add the user to the course's enrolled students
-        if (!course.enrolledStudents.includes(clerkId)) {
-          course.enrolledStudents.push(clerkId);
-          await course.save();
-        }
-        
-        // Add the course to the user's enrollments
-        if (!user.enrolledCourses.includes(courseId)) {
+        // Add the course to the user's enrollments (if user exists in our DB)
+        if (user && !user.enrolledCourses.includes(courseId)) {
           user.enrolledCourses.push(courseId);
           await user.save();
         }
         
-        // Send event to Inngest (if you're using it)
-        try {
-          await inngest.send({
-            name: 'order/completed',
-            data: {
-              orderId: purchase._id.toString(),
-              orderData: purchase.toObject(),
-              paymentIntent: paymentIntentId,
-            }
-          });
-        } catch (inngestError) {
-          console.error('Error sending event to Inngest:', inngestError);
-          // Continue processing even if Inngest fails
+        // Add the user to the course's enrolled students
+        if (!course.enrolledStudents.includes(userId)) {
+          course.enrolledStudents.push(userId);
+          await course.save();
         }
         
-        break;
+        return NextResponse.json({ success: true, message: 'Payment processed successfully' });
+      }
+      
+      case 'checkout.session.completed': {
+        // Optional: Handle checkout session completed event
+        return NextResponse.json({ success: true, message: 'Checkout session completed' });
       }
       
       case 'payment_intent.payment_failed': {
         const paymentIntent = event.data.object;
-        const paymentIntentId = paymentIntent.id;
         
         // Connect to database
         await connectToDatabase();
         
         // Getting Session Metadata
         const session = await stripe.checkout.sessions.list({
-          payment_intent: paymentIntentId,
+          payment_intent: paymentIntent.id,
         });
         
-        if (!session.data || session.data.length === 0) {
-          console.error(`No session found for payment intent: ${paymentIntentId}`);
-          return NextResponse.json(
-            { success: false, message: 'No session found for payment intent' },
-            { status: 404 }
-          );
+        if (session.data && session.data.length > 0) {
+          const { purchaseId } = session.data[0].metadata;
+          
+          // Find and update the purchase record
+          const purchase = await Purchase.findById(purchaseId);
+          if (purchase) {
+            purchase.status = 'failed';
+            await purchase.save();
+          }
         }
         
-        const { purchaseId } = session.data[0].metadata;
-        
-        // Find the purchase record
-        const purchase = await Purchase.findById(purchaseId);
-        
-        if (!purchase) {
-          console.error(`Purchase record not found: ${purchaseId}`);
-          return NextResponse.json(
-            { success: false, message: 'Purchase record not found' },
-            { status: 404 }
-          );
-        }
-        
-        // Update the purchase record
-        purchase.status = 'failed';
-        await purchase.save();
-        
-        break;
-      }
-      
-      case 'checkout.session.expired': {
-        const session = event.data.object;
-        
-        // Connect to database
-        await connectToDatabase();
-        
-        const { purchaseId } = session.metadata;
-        
-        if (!purchaseId) {
-          console.error('No purchase ID in session metadata');
-          return NextResponse.json(
-            { success: false, message: 'No purchase ID in session metadata' },
-            { status: 400 }
-          );
-        }
-        
-        // Find and delete the purchase record
-        await Purchase.findByIdAndDelete(purchaseId);
-        
-        break;
+        return NextResponse.json({ success: true, message: 'Payment failure recorded' });
       }
       
       default:
-        console.log(`Unhandled event type ${event.type}`);
+        // Unhandled event
+        console.log(`Unhandled event type: ${event.type}`);
+        return NextResponse.json({ success: true, message: 'Received unhandled event' });
     }
-    
-    // Return a success response
-    return NextResponse.json({ received: true });
   } catch (error) {
     console.error('Error processing webhook:', error);
     return NextResponse.json(

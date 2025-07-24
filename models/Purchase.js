@@ -15,6 +15,29 @@ const PurchaseSchema = new mongoose.Schema({
     type: Number,
     required: true
   },
+  baseAmount: {
+    type: Number,
+    required: true
+  },
+  gstAmount: {
+    type: Number,
+    required: true,
+    default: 0
+  },
+  gstRate: {
+    type: Number,
+    required: true,
+    default: 0
+  },
+  gstEnabled: {
+    type: Boolean,
+    required: true,
+    default: false
+  },
+  gstinNumber: {
+    type: String,
+    default: ''
+  },
   paymentMethod: {
     type: String,
     required: true

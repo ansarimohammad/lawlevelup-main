@@ -1,33 +1,26 @@
 import { NextResponse } from 'next/server';
-import { connectToDatabase } from '@/lib/mongodb';
 import { getAuth } from '@clerk/nextjs/server';
 import Purchase from '@/models/Purchase';
 import Course from '@/models/Course';
-import User from '@/models/User';
-import { inngest } from '@/lib/inngest';
+import Setting from '@/models/Setting';
+import { connectToDatabase } from '@/lib/mongodb';
 import Stripe from 'stripe';
-
-// Initialize Stripe with your secret key
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export async function POST(request) {
   try {
     const { userId } = getAuth(request);
     
-    // Check authentication
     if (!userId) {
       return NextResponse.json(
-        { success: false, message: 'Unauthorized' },
+        { success: false, message: 'Authentication required' },
         { status: 401 }
       );
     }
 
-    // Connect to database
     await connectToDatabase();
     
-    // Get request body
-    const body = await request.json();
-    const { courseId } = body;
+    // Get the course ID from the request
+    const { courseId } = await request.json();
     
     if (!courseId) {
       return NextResponse.json(
@@ -36,8 +29,9 @@ export async function POST(request) {
       );
     }
     
-    // Find the course
+    // Fetch the course details
     const course = await Course.findById(courseId);
+    
     if (!course) {
       return NextResponse.json(
         { success: false, message: 'Course not found' },
@@ -45,19 +39,27 @@ export async function POST(request) {
       );
     }
     
-    // Find the user
-    const user = await User.findOne({ _id: userId });
-    if (!user) {
-      return NextResponse.json(
-        { success: false, message: 'User not found' },
-        { status: 404 }
-      );
-    }
+    // Fetch GST settings
+    const gstSettings = await Setting.getGSTSettings();
+    const gstEnabled = gstSettings?.gst_enabled || false;
+    const gstRate = gstSettings?.gst_rate || 0.18;
+    const gstinNumber = gstSettings?.company_gstin || '';
+    
+    // Calculate course price with any discount
+    const originalPrice = course.coursePrice || 0;
+    const discount = course.discount || 0;
+    const baseAmount = originalPrice - (originalPrice * discount / 100);
+    
+    // Calculate GST amount if enabled
+    const gstAmount = gstEnabled ? baseAmount * gstRate : 0;
+    
+    // Calculate total amount
+    const totalAmount = baseAmount + gstAmount;
     
     // Check if user already purchased this course (completed purchases)
     const existingCompletedPurchase = await Purchase.findOne({
       user: userId,
-      course: course._id,
+      course: courseId,
       status: 'completed'
     });
     
@@ -67,105 +69,116 @@ export async function POST(request) {
         { status: 400 }
       );
     }
+
+    // Configure Stripe
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
     
-    // Check if user is already enrolled in the course
-    if (user.enrolledCourses && user.enrolledCourses.includes(course._id.toString())) {
-      return NextResponse.json(
-        { success: false, message: 'You are already enrolled in this course' },
-        { status: 400 }
-      );
+    // Ensure we have a valid Stripe key
+    if (!process.env.STRIPE_SECRET_KEY) {
+      throw new Error('Missing Stripe secret key');
     }
     
     // Check for existing pending purchases and delete them
     const existingPendingPurchases = await Purchase.find({
       user: userId,
-      course: course._id,
+      course: courseId,
       status: 'pending'
     });
     
     if (existingPendingPurchases.length > 0) {
       await Purchase.deleteMany({
         user: userId,
-        course: course._id,
+        course: courseId,
         status: 'pending'
       });
     }
     
-    // Calculate amount (use discounted price if available)
-    const originalPrice = course.coursePrice || 0;
-    const discount = course.discount || 0;
-    const amount = originalPrice - (originalPrice * discount / 100);
+    // Prepare success and cancel URLs
+    const successUrl = `${request.headers.get('origin')}/courses/${courseId}?success=true`;
+    const cancelUrl = `${request.headers.get('origin')}/courses/${courseId}?canceled=true`;
     
     // Create purchase record
     const purchase = await Purchase.create({
-      user: userId, // Use the Clerk userId directly
-      course: course._id,
-      amount,
-      paymentMethod: 'stripe', // Assuming Stripe is used
-      paymentId: `temp_${Date.now()}`, // This will be replaced with actual payment ID after payment
-      status: 'pending',
+      user: userId,
+      course: courseId,
+      amount: totalAmount,
+      baseAmount: baseAmount,
+      gstAmount: gstAmount,
+      gstRate: gstRate,
+      gstEnabled: gstEnabled,
+      gstinNumber: gstinNumber,
+      paymentMethod: 'stripe',
+      paymentId: 'pending',
       purchaseDate: new Date()
     });
     
-    // Get the app URL from environment variables or use a default
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    // Create line items for Stripe with breakdown if GST is enabled
+    const lineItems = [];
     
-    try {
-      // Create Stripe checkout session
-      const session = await stripe.checkout.sessions.create({
-        payment_method_types: ['card'],
-        line_items: [
-          {
-            price_data: {
-              currency: 'inr',
-              product_data: {
-                name: course.courseTitle,
-                description: `Enrollment for ${course.courseTitle}`,
-                images: course.courseThumbnail ? [course.courseThumbnail] : [],
-              },
-              unit_amount: Math.round(amount * 100), // Convert to smallest currency unit (paise)
-            },
-            quantity: 1,
-          },
-        ],
-        mode: 'payment',
-        success_url: `${appUrl}/my-enrollments?success=true`,
-        cancel_url: `${appUrl}/courses/${courseId}?canceled=true`,
-        metadata: {
-          purchaseId: purchase._id.toString(),
-          courseId: courseId,
-          clerkId: userId,
+    // Add course as the main item
+    lineItems.push({
+      price_data: {
+        currency: 'inr',
+        product_data: {
+          name: course.courseTitle,
+          description: `Enrollment for ${course.courseTitle}`
         },
-        customer_email: user.email,
+        unit_amount: Math.round(baseAmount * 100) // Convert to cents/paisa
+      },
+      quantity: 1,
+    });
+    
+    // Add GST as a separate line item if enabled
+    if (gstEnabled && gstAmount > 0) {
+      lineItems.push({
+        price_data: {
+          currency: 'inr',
+          product_data: {
+            name: 'GST',
+            description: `GST (${gstRate * 100}%) for ${course.courseTitle}`
+          },
+          unit_amount: Math.round(gstAmount * 100) // Convert to cents/paisa
+        },
+        quantity: 1,
       });
-      
-      // Send event to Inngest
-      try {
-        await inngest.send({
-          name: 'order/placed',
-          data: {
-            orderId: purchase._id.toString(),
-            orderData: purchase.toObject()
-          }
-        });
-      } catch (inngestError) {
-        console.error('Error sending event to Inngest:', inngestError);
-        // Continue processing even if Inngest fails
-      }
-      
-      return NextResponse.json({
-        success: true,
-        message: 'Purchase initiated',
-        purchaseId: purchase._id,
-        session_url: session.url
-      });
-    } catch (stripeError) {
-      console.error('Stripe error:', stripeError);
-      return NextResponse.json(
-        { success: false, message: `Stripe error: ${stripeError.message}` },
-        { status: 500 }
-      );
     }
+    
+    // Create Stripe checkout session
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ['card'],
+      line_items: lineItems,
+      mode: 'payment',
+      success_url: successUrl,
+      cancel_url: cancelUrl,
+      customer_email: request.headers.get('email') || undefined,
+      metadata: {
+        courseId: courseId,
+        userId: userId,
+        purchaseId: purchase._id.toString(),
+      },
+      payment_intent_data: {
+        metadata: {
+          courseId: courseId,
+          userId: userId,
+          purchaseId: purchase._id.toString(),
+        },
+      },
+    });
+    
+    return NextResponse.json({
+      success: true,
+      sessionId: session.id,
+      checkoutUrl: session.url,
+      orderId: purchase._id.toString(),
+      orderData: purchase.toObject(),
+      priceBreakdown: {
+        baseAmount,
+        gstAmount,
+        totalAmount,
+        gstRate: gstRate * 100, // Convert to percentage
+        gstEnabled
+      }
+    });
     
   } catch (error) {
     console.error('Error processing purchase:', error);

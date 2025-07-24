@@ -91,11 +91,16 @@ export default function EnrollButton({ courseId, courseTitle, originalPrice, dis
 
       const data = await response.json();
       
-      if (data.success && data.session_url) {
-        // Redirect to Stripe checkout
+      console.log('Purchase response:', data);
+      
+      if (data.success && data.checkoutUrl) {
+        // Redirect to Stripe checkout (new API response)
+        window.location.href = data.checkoutUrl;
+      } else if (data.success && data.session_url) {
+        // Backward compatibility with old API response
         window.location.href = data.session_url;
       } else {
-        throw new Error('No session URL returned from server');
+        throw new Error('No checkout URL returned from server');
       }
     } catch (error) {
       console.error('Error enrolling in course:', error);
