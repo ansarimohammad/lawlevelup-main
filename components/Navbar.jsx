@@ -9,8 +9,10 @@ import { useAppSelector } from '@/redux/hooks';
 import { ROLES } from '@/lib/auth-client';
 import { motion } from 'framer-motion';
 
-
-
+// Define admin panel URLs based on environment
+const ADMIN_PANEL_URL = process.env.NODE_ENV === 'development' 
+  ? 'http://localhost:3001' 
+  : 'https://admin.lawlevelup.online';
 
 export default function Navbar() {
   const { isSignedIn, isLoaded } = useUser();
@@ -50,13 +52,6 @@ export default function Navbar() {
           <div className="flex justify-between items-center h-16">
             {/* Logo */}
             <Link href="/" className="flex items-center space-x-2">
-              {/* <Image 
-                src="/assets/logos/logo.png" 
-                alt="LawLevelUp Logo" 
-                width={40} 
-                height={40} 
-                className="w-auto h-8"
-              /> */}
               <img src="/assets/logos/logo.png" alt="LawLevelUp Logo" className="w-auto h-8" />
             </Link>
 
@@ -67,19 +62,34 @@ export default function Navbar() {
                 { href: '/courses', label: 'Courses' },
                 { href: '/contact', label: 'Contact' },
                 ...(hasEducatorAccess ? [{ href: '/educator/dashboard', label: 'Educator Dashboard' }] : []),
-                ...(hasAdminAccess ? [{ href: '/admin/dashboard', label: 'Admin Dashboard' }] : [])
-              ].map(({ href, label }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className={`text-sm font-medium transition-colors duration-200 ${
-                    isActive(href)
-                      ? 'text-blue-600'
-                      : 'text-gray-600 hover:text-blue-600'
-                  }`}
-                >
-                  {label}
-                </Link>
+                ...(hasAdminAccess ? [{ href: ADMIN_PANEL_URL, label: 'Admin Panel', external: true }] : [])
+              ].map(({ href, label, external }) => (
+                external ? (
+                  <a
+                    key={href}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer" 
+                    className="text-sm font-medium text-gray-600 hover:text-blue-600 transition-colors duration-200 flex items-center"
+                  >
+                    {label}
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                  </a>
+                ) : (
+                  <Link
+                    key={href}
+                    href={href}
+                    className={`text-sm font-medium transition-colors duration-200 ${
+                      isActive(href)
+                        ? 'text-blue-600'
+                        : 'text-gray-600 hover:text-blue-600'
+                    }`}
+                  >
+                    {label}
+                  </Link>
+                )
               ))}
             </div>
 
@@ -145,20 +155,36 @@ export default function Navbar() {
                   { href: '/courses', label: 'Courses' },
                   { href: '/contact', label: 'Contact' },
                   ...(hasEducatorAccess ? [{ href: '/educator/dashboard', label: 'Educator Dashboard' }] : []),
-                  ...(hasAdminAccess ? [{ href: '/admin/dashboard', label: 'Admin Dashboard' }] : [])
-                ].map(({ href, label }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    className={`block px-4 py-2 text-sm font-medium ${
-                      isActive(href)
-                        ? 'text-blue-600 bg-blue-50'
-                        : 'text-gray-600 hover:bg-gray-50'
-                    }`}
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    {label}
-                  </Link>
+                  ...(hasAdminAccess ? [{ href: ADMIN_PANEL_URL, label: 'Admin Panel', external: true }] : [])
+                ].map(({ href, label, external }) => (
+                  external ? (
+                    <a
+                      key={href}
+                      href={href}
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="flex items-center px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      {label}
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                      </svg>
+                    </a>
+                  ) : (
+                    <Link
+                      key={href}
+                      href={href}
+                      className={`block px-4 py-2 text-sm font-medium ${
+                        isActive(href)
+                          ? 'text-blue-600 bg-blue-50'
+                          : 'text-gray-600 hover:bg-gray-50'
+                      }`}
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      {label}
+                    </Link>
+                  )
                 ))}
                 
                 {isLoaded && isSignedIn ? (
