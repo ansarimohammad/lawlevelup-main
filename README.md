@@ -69,3 +69,15 @@ To learn more about the technologies used in this project:
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new) from the creators of Next.js.
 
 Check out the [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Contact Form Integration
+
+The contact form in the main site is now integrated with the admin panel's CRM system. For this integration to work properly, you need to set the following environment variable in your `.env.local` file:
+
+```
+ADMIN_API_URL=http://localhost:3001
+```
+
+Replace `http://localhost:3001` with the actual URL of your admin panel API in production.
+
+This allows the contact form submissions from the main site to be forwarded to the admin panel for management in the CRM system.

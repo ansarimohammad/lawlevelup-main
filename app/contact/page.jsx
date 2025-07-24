@@ -1,36 +1,89 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { motion } from 'framer-motion';
+import { useUser } from '@clerk/nextjs';
+import { useAppSelector } from '@/redux/hooks';
 
 export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const { isSignedIn, isLoaded, user } = useUser();
+  const { userData } = useAppSelector(state => state.user);
+  const [userDetails, setUserDetails] = useState(null);
   
   const { 
     register, 
     handleSubmit, 
     reset,
+    setValue,
     formState: { errors } 
   } = useForm();
+
+  // Pre-fill form fields if user is signed in
+  useEffect(() => {
+    if (isLoaded && isSignedIn && user) {
+      setValue('name', user.fullName || `${user.firstName || ''} ${user.lastName || ''}`.trim());
+      setValue('email', user.primaryEmailAddress?.emailAddress || '');
+    }
+  }, [isLoaded, isSignedIn, user, setValue]);
+
+  // Get user details from redux store
+  useEffect(() => {
+    if (userData) {
+      setUserDetails({
+        userId: userData._id,
+        userRole: userData.role || 'student'
+      });
+    } else {
+      setUserDetails(null);
+    }
+  }, [userData]);
 
   const onSubmit = async (data) => {
     setIsSubmitting(true);
     
     try {
-      // Here you would typically send the data to your API
-      // For now, we'll just simulate a successful submission
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Include user details if available
+      const formData = {
+        ...data,
+        ...(userDetails ? userDetails : {})  // Add user details if available
+      };
+      
+      // Send the form data to our API
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      // Get response as text first
+      const responseText = await response.text();
+      
+      // Try to parse as JSON
+      let result;
+      try {
+        result = responseText ? JSON.parse(responseText) : {};
+      } catch (e) {
+        console.error('Error parsing response:', e);
+        throw new Error('Server returned an invalid response');
+      }
+
+      if (!response.ok) {
+        throw new Error(result.message || 'Something went wrong with your submission');
+      }
       
       toast.success('Message sent successfully! We will get back to you soon.');
       setSubmitted(true);
       reset();
     } catch (error) {
-      toast.error('Failed to send message. Please try again.');
+      toast.error(`Failed to send message: ${error.message || 'Please try again later'}`);
       console.error('Contact form submission error:', error);
     } finally {
       setIsSubmitting(false);
