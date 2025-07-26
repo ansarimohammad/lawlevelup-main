@@ -21,7 +21,7 @@ export default function UserProfile() {
   ];
 
   return (
-    <div className={`w-full ${isAndroidApp ? 'pb-20' : 'px-4 py-8'} mx-auto max-w-3xl`}>
+    <div className={`w-full ${isAndroidApp ? 'pb-28' : 'px-4 py-8'} mx-auto max-w-3xl`}>
       <div className="bg-white rounded-lg shadow-md overflow-hidden">
         <div className="p-4 sm:p-6 border-b border-gray-200">
           <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Your Profile</h1>
@@ -37,7 +37,7 @@ export default function UserProfile() {
             </div>
           )}
         </div>
-        
+
         <div className="border-b border-gray-200 overflow-x-auto">
           <nav className="flex -mb-px min-w-full">
             {tabs.map(tab => (
@@ -55,9 +55,9 @@ export default function UserProfile() {
             ))}
           </nav>
         </div>
-        
+
         <div className="p-4 sm:p-6">
-          <ClerkUserProfile 
+          <ClerkUserProfile
             appearance={{
               elements: {
                 rootBox: "mx-auto w-full",
@@ -75,14 +75,7 @@ export default function UserProfile() {
                 avatarImageContainer: "w-16 h-16 sm:w-24 sm:h-24",
                 userPreviewMainIdentifier: "text-base font-semibold",
                 userPreviewSecondaryIdentifier: "text-sm text-gray-600",
-                // Add padding to account section elements
-                profileSection: "py-4",
-                profilePage: "p-2 sm:p-4",
-                accountPageContainer: "p-2 sm:p-4",
-                accordion: "py-3",
-                accordionContent: "py-2 px-1",
-                accountSettingsSection: "py-3 px-1",
-                // Form field layouts
+                // Make form fields full width on mobile
                 formFieldRow: "w-full block sm:flex sm:space-x-2 mb-4",
                 formFieldRowItem: "w-full mb-4 sm:mb-0",
                 formFieldLabel: "block mb-1 font-medium text-sm",
@@ -90,6 +83,13 @@ export default function UserProfile() {
                 page: "p-2 sm:p-4",
                 main: "p-0",
                 badge: "ml-2",
+                // Add padding to account section elements
+                profileSection: "py-4",
+                profilePage: "p-2 sm:p-4",
+                accountPageContainer: "p-2 sm:p-4",
+                accordion: "py-3",
+                accordionContent: "py-2 px-1",
+                accountSettingsSection: "py-3 px-1",
               },
               variables: {
                 // Increase spacing for form elements
