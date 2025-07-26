@@ -51,25 +51,26 @@
         icon.style.minHeight = '40px';
       });
     }
-    
+
+
     // Fix notch padding issues by directly applying inline styles
     function fixNotchPadding() {
       // Apply to the direct mobile app mode container
       const mobileAppMode = document.querySelector('.mobile-app-mode');
       if (mobileAppMode) {
-        mobileAppMode.style.paddingTop = '5px';
+        mobileAppMode.style.paddingTop = '10px';
       }
       
       // Apply to the main content area
       const mobileAppPage = document.querySelector('.mobile-app-page');
       if (mobileAppPage) {
-        mobileAppPage.style.paddingTop = '5px';
+        mobileAppPage.style.paddingTop = '10px';
       }
       
       // Apply to the hero container if exists
       const mobileAppHero = document.querySelector('.mobile-app-hero');
       if (mobileAppHero) {
-        mobileAppHero.style.paddingTop = '5px';
+        mobileAppHero.style.paddingTop = '10px';
       }
       
       // Apply to greeting section
