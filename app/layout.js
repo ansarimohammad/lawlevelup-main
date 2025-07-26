@@ -1,9 +1,11 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
+import "./mobileApp.css"; // Import mobile app styles
 import { ClerkProvider } from '@clerk/nextjs';
 import { ReduxProvider } from '@/redux/provider';
 import ReduxInitializer from '@/components/ReduxInitializer';
 import ToastProvider from '@/components/ToastProvider';
+import AppModeWrapper from '@/components/AppModeWrapper';
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -16,6 +18,14 @@ export const metadata = {
       { url: '/favicon.ico', sizes: '32x32' },
     ],
   },
+  // Add viewport settings for better mobile experience
+  viewport: {
+    width: 'device-width',
+    initialScale: 1,
+    minimumScale: 1,
+    maximumScale: 1,
+    userScalable: false,
+  },
 };
 
 export default function RootLayout({ children }) {
@@ -26,7 +36,9 @@ export default function RootLayout({ children }) {
           <ReduxProvider>
             <ReduxInitializer />
             <ToastProvider />
-            {children}
+            <AppModeWrapper>
+              {children}
+            </AppModeWrapper>
           </ReduxProvider>
         </body>
       </html>

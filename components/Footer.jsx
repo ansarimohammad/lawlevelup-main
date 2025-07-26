@@ -2,10 +2,24 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { useIsAndroidApp } from '@/lib/deviceDetect';
+import { useEffect, useState } from 'react';
 
 export default function Footer() {
+  const isAndroidApp = useIsAndroidApp();
+  const [mounted, setMounted] = useState(false);
+  
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  
+  // Don't render the footer in Android app mode
+  if (mounted && isAndroidApp) {
+    return null;
+  }
+  
   return (
-    <footer className="bg-gray-900 text-white">
+    <footer className="bg-gray-900 text-white site-footer">
       <div className="max-w-7xl mx-auto py-12 px-4 overflow-hidden sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="col-span-1">

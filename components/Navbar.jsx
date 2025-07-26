@@ -8,6 +8,7 @@ import { SignInButton, SignUpButton, UserButton, useUser } from '@clerk/nextjs';
 import { useAppSelector } from '@/redux/hooks';
 import { ROLES } from '@/lib/auth-client';
 import { motion } from 'framer-motion';
+import { useIsAndroidApp } from '@/lib/deviceDetect';
 
 // Define admin panel URLs based on environment
 const ADMIN_PANEL_URL = process.env.NODE_ENV === 'development' 
@@ -20,7 +21,13 @@ export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { userData, loading } = useAppSelector(state => state.user);
   const [userRole, setUserRole] = useState(null);
-
+  const isAndroidApp = useIsAndroidApp();
+  const [mounted, setMounted] = useState(false);
+  
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  
   useEffect(() => {
     if (userData && userData.role) {
       setUserRole(userData.role);
@@ -35,10 +42,15 @@ export default function Navbar() {
 
   const hasEducatorAccess = userRole === ROLES.EDUCATOR || userRole === ROLES.ADMIN;
   const hasAdminAccess = userRole === ROLES.ADMIN;
+  
+  // Don't render the navbar in Android app mode
+  if (mounted && isAndroidApp) {
+    return null;
+  }
 
   return (
     <>
-      <nav className="relative w-full bg-white shadow-md">
+      <nav className="relative w-full bg-white shadow-md desktop-only">
         {process.env.NODE_ENV === 'development' && (
           <div className="bg-yellow-100 text-black p-1 text-xs">
             Role: {userData?.role || 'loading...'} | 
