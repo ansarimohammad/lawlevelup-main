@@ -54,8 +54,8 @@ export default function MobileAppHero() {
       
       {/* Featured Banner */}
       <div className="mx-4 mt-2 mb-4 bg-gradient-to-r from-blue-600 to-blue-800 rounded-xl overflow-hidden shadow-lg">
-        <div className="p-4 flex">
-          <div className="w-3/5">
+        <div className="relative p-4">
+          <div className="w-3/5 relative z-10">
             <h2 className="text-white font-bold text-xl leading-tight">Elevate Your Legal Career</h2>
             <p className="text-blue-100 text-sm mt-1 mb-3">Access premium legal courses by industry experts</p>
             <Link 
@@ -65,14 +65,17 @@ export default function MobileAppHero() {
               Start Learning
             </Link>
           </div>
-          <div className="w-2/5 flex items-center justify-center">
-            <div className="relative w-20 h-20">
+          <div className="absolute right-0 top-0 bottom-0 w-2/5 overflow-hidden">
+            <div className="relative w-full h-full">
               <Image 
-                src="/assets/logos/logo.png" 
-                alt="LawLevelUp" 
+                src="/assets/images/hero-image.png" 
+                alt="Legal Professional" 
                 fill
-                className="object-contain"
+                className="object-cover object-left"
+                style={{ opacity: 0.85 }}
               />
+              {/* Add overlay gradient for better text visibility */}
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-700 to-transparent"></div>
             </div>
           </div>
         </div>

@@ -18,7 +18,7 @@ async function getFeaturedCourses() {
     try {
       const courses = await Course.find({ isPublished: true })
         .sort({ createdAt: -1 })
-        .limit(6);
+        .limit(3);
       
       // Get all educator IDs
       const educatorIds = courses.map(course => course.educator).filter(Boolean);
@@ -222,10 +222,11 @@ export default async function Home() {
           
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {featuredCourses.length > 0 ? (
-              featuredCourses.map((course) => (
+              featuredCourses.slice(0, 3).map((course) => (
                 <CourseCard key={course._id} course={course} />
               ))
             ) : (
+              // Always show exactly 3 placeholder items
               Array(3).fill().map((_, index) => (
                 <div key={index} className="bg-white rounded-xl overflow-hidden shadow-md">
                   <div className="h-48 bg-gray-200 animate-pulse"></div>

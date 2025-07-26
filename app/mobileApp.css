@@ -13,7 +13,7 @@
 
 /* Main page container for mobile app mode */
 .mobile-app-page {
-  padding-top: env(safe-area-inset-top, 20px);
+  padding-top: env(safe-area-inset-top, 10px);
   min-height: 100vh;
 }
 
