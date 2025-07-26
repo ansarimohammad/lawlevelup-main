@@ -3,10 +3,18 @@
   /* Remove browser-like scrollbars for app-like feel */
   scrollbar-width: none;
   -ms-overflow-style: none;
+  /* Add padding for notch */
+  padding-top: env(safe-area-inset-top, 20px);
 }
 
 .mobile-app-mode::-webkit-scrollbar {
   display: none;
+}
+
+/* Main page container for mobile app mode */
+.mobile-app-page {
+  padding-top: env(safe-area-inset-top, 20px);
+  min-height: 100vh;
 }
 
 /* Bottom navigation bar for mobile app mode */

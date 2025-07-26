@@ -40,7 +40,7 @@ export default function AppModeWrapper({ children }) {
     return (
       <div className="mobile-app-mode">
         {/* MobileAppHeader removed */}
-        <main className="mobile-app-content mobile-app-page-transition">
+        <main className="mobile-app-content mobile-app-page-transition mobile-app-page">
           {children}
         </main>
         {!hideNavInAppMode && <MobileAppNavBar />}
