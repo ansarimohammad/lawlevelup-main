@@ -47,6 +47,11 @@
 }
 
 /* Android WebView specific overrides - much larger icons to fix rendering issues */
+.android-webview-fix .mobile-app-nav {
+  align-items: center !important;
+  justify-content: center !important;
+}
+
 .android-webview-fix .mobile-app-nav-icon {
   min-height: 32px !important;
   min-width: 32px !important;
