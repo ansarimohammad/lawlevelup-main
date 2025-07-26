@@ -4,7 +4,7 @@
   scrollbar-width: none;
   -ms-overflow-style: none;
   /* Add padding for notch */
-  padding-top: env(safe-area-inset-top, 20px);
+  padding-top: env(safe-area-inset-top, 10px);
 }
 
 .mobile-app-mode::-webkit-scrollbar {
