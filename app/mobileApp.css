@@ -4,7 +4,7 @@
   scrollbar-width: none;
   -ms-overflow-style: none;
   /* Add padding for notch */
-  padding-top: env(safe-area-inset-top, 10px);
+  padding-top: env(safe-area-inset-top, 20px);
 }
 
 .mobile-app-mode::-webkit-scrollbar {
@@ -13,17 +13,17 @@
 
 /* Main page container for mobile app mode */
 .mobile-app-page {
-  padding-top: env(safe-area-inset-top, 10px);
+  padding-top: env(safe-area-inset-top, 20px);
   min-height: 100vh;
 }
 
 /* Android WebView specific overrides for notch padding */
 .android-webview-fix .mobile-app-mode {
-  padding-top: 10px !important;
+  padding-top: 20px !important;
 }
 
 .android-webview-fix .mobile-app-page {
-  padding-top: 10px !important;
+  padding-top: 20px !important;
 }
 
 /* Bottom navigation bar for mobile app mode */

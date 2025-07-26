@@ -58,19 +58,19 @@
       // Apply to the direct mobile app mode container
       const mobileAppMode = document.querySelector('.mobile-app-mode');
       if (mobileAppMode) {
-        mobileAppMode.style.paddingTop = '10px';
+        mobileAppMode.style.paddingTop = '20px';
       }
       
       // Apply to the main content area
       const mobileAppPage = document.querySelector('.mobile-app-page');
       if (mobileAppPage) {
-        mobileAppPage.style.paddingTop = '10px';
+        mobileAppPage.style.paddingTop = '20px';
       }
       
       // Apply to the hero container if exists
       const mobileAppHero = document.querySelector('.mobile-app-hero');
       if (mobileAppHero) {
-        mobileAppHero.style.paddingTop = '10px';
+        mobileAppHero.style.paddingTop = '20px';
       }
       
       // Apply to greeting section
