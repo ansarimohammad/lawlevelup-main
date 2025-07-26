@@ -52,21 +52,56 @@
       });
     }
     
+    // Fix notch padding issues by directly applying inline styles
+    function fixNotchPadding() {
+      // Apply to the direct mobile app mode container
+      const mobileAppMode = document.querySelector('.mobile-app-mode');
+      if (mobileAppMode) {
+        mobileAppMode.style.paddingTop = '5px';
+      }
+      
+      // Apply to the main content area
+      const mobileAppPage = document.querySelector('.mobile-app-page');
+      if (mobileAppPage) {
+        mobileAppPage.style.paddingTop = '5px';
+      }
+      
+      // Apply to the hero container if exists
+      const mobileAppHero = document.querySelector('.mobile-app-hero');
+      if (mobileAppHero) {
+        mobileAppHero.style.paddingTop = '5px';
+      }
+      
+      // Apply to greeting section
+      const greetingSection = document.querySelector('.mobile-app-mode .pt-6');
+      if (greetingSection) {
+        greetingSection.classList.remove('pt-6');
+        greetingSection.classList.add('pt-2');
+      }
+    }
+    
     // Run immediately
     fixSvgSizes();
+    fixNotchPadding();
     
     // Also run after DOM changes using MutationObserver
     const observer = new MutationObserver(function(mutations) {
       fixSvgSizes();
+      fixNotchPadding();
     });
     
     // Start observing the document for DOM changes
     observer.observe(document.body, { 
       childList: true,
-      subtree: true 
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'style']
     });
     
     // Also run periodically just to be safe
-    setInterval(fixSvgSizes, 2000);
+    setInterval(() => {
+      fixSvgSizes();
+      fixNotchPadding();
+    }, 2000);
   }
 })(); 

@@ -17,6 +17,15 @@
   min-height: 100vh;
 }
 
+/* Android WebView specific overrides for notch padding */
+.android-webview-fix .mobile-app-mode {
+  padding-top: 5px !important;
+}
+
+.android-webview-fix .mobile-app-page {
+  padding-top: 5px !important;
+}
+
 /* Bottom navigation bar for mobile app mode */
 .mobile-app-nav {
   position: fixed;

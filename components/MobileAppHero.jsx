@@ -26,9 +26,9 @@ export default function MobileAppHero() {
   }, []);
   
   return (
-    <div className="bg-white pb-4">
+    <div className="bg-white pb-4 mobile-app-hero">
       {/* Greeting Section */}
-      <div className="px-4 pt-6 pb-2 flex justify-between">
+      <div className="px-4 pt-2 pb-2 flex justify-between">
         <div>
           <h2 className="text-lg font-semibold text-gray-800">
             {greeting}, {isSignedIn ? (user?.firstName || 'User') : 'Guest'}
