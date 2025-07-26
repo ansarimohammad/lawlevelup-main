@@ -7,6 +7,7 @@ import ReduxInitializer from '@/components/ReduxInitializer';
 import ToastProvider from '@/components/ToastProvider';
 import AppModeWrapper from '@/components/AppModeWrapper';
 import AppDebugControl from '@/components/AppDebugControl';
+import Script from 'next/script';
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -35,6 +36,10 @@ export default function RootLayout({ children }) {
   return (
     <ClerkProvider>
       <html lang="en">
+        <head>
+          {/* Add the Android icon scaling fix script */}
+          <Script src="/android-scale-fix.js" strategy="beforeInteractive" />
+        </head>
         <body className={inter.className}>
           <ReduxProvider>
             <ReduxInitializer />

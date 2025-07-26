@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useIsAndroidApp } from '@/lib/deviceDetect';
 import MobileAppNavBar from './MobileAppNavBar';
+// Import removed: import MobileAppHeader from './MobileAppHeader';
 import { usePathname } from 'next/navigation';
 
 export default function AppModeWrapper({ children }) {
@@ -13,6 +14,18 @@ export default function AppModeWrapper({ children }) {
   // Avoid hydration mismatch by only rendering after mount
   useEffect(() => {
     setMounted(true);
+    
+    // Add fix class for Android WebView
+    if (typeof window !== 'undefined') {
+      const isRealAndroidWebView = 
+        navigator.userAgent.toLowerCase().includes('wv') ||
+        navigator.userAgent.toLowerCase().includes('; wv)') ||
+        window.navigator.userAgent.includes('Android');
+      
+      if (isRealAndroidWebView) {
+        document.documentElement.classList.add('android-webview-fix');
+      }
+    }
   }, []);
   
   if (!mounted) {

@@ -44,6 +44,35 @@
   width: 28px; /* Increased base size */
 }
 
+/* Android WebView specific overrides - much larger icons to fix rendering issues */
+.android-webview-fix .mobile-app-nav-icon {
+  min-height: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  width: 32px !important;
+}
+
+.android-webview-fix .h-6 {
+  min-height: 28px !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  width: 28px !important;
+}
+
+.android-webview-fix .h-7 {
+  min-height: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  width: 32px !important;
+}
+
+.android-webview-fix .h-8 {
+  min-height: 40px !important;
+  min-width: 40px !important;
+  height: 40px !important;
+  width: 40px !important;
+}
+
 /* Mobile app header styling */
 .mobile-app-header {
   position: sticky;
