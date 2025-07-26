@@ -6,6 +6,7 @@ import { ReduxProvider } from '@/redux/provider';
 import ReduxInitializer from '@/components/ReduxInitializer';
 import ToastProvider from '@/components/ToastProvider';
 import AppModeWrapper from '@/components/AppModeWrapper';
+import AppDebugControl from '@/components/AppDebugControl';
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -29,6 +30,8 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
+  const isDevelopment = process.env.NODE_ENV === 'development';
+  
   return (
     <ClerkProvider>
       <html lang="en">
@@ -39,6 +42,7 @@ export default function RootLayout({ children }) {
             <AppModeWrapper>
               {children}
             </AppModeWrapper>
+            {isDevelopment && <AppDebugControl />}
           </ReduxProvider>
         </body>
       </html>

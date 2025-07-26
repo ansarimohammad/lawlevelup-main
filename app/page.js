@@ -7,7 +7,7 @@ import CourseCard from '@/components/CourseCard';
 import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
 import Testimonials from '@/components/Testimonials';
-
+import MobileAppHomeWrapper from '@/components/MobileAppHomeWrapper';
 
 async function getFeaturedCourses() {
   try {
@@ -67,6 +67,62 @@ async function getFeaturedCourses() {
   }
 }
 
+// Regular hero section for web view
+function WebHeroSection() {
+  return (
+    <section className="relative overflow-hidden bg-gradient-to-r from-blue-600 to-blue-800 pt-32 pb-16 md:pb-20 lg:pt-40 lg:pb-32">
+      <div className="absolute inset-0 z-0 opacity-10">
+        <svg className="absolute left-0 top-0 h-full w-full" viewBox="0 0 800 800">
+          <path fill="none" stroke="white" strokeWidth="2" d="M769 229L1037 260.9M927 880L731 737 520 660 309 538 40 599 295 764 126.5 879.5 40 599-197 493 102 382-31 229 126.5 79.5-69-63" />
+          <path fill="none" stroke="white" strokeWidth="2" d="M-31 229L237 261 390 382 603 493 308.5 537.5 101.5 381.5M370 905L295 764" />
+          <path fill="none" stroke="white" strokeWidth="2" d="M520 660L578 842 731 737 840 599 603 493 520 660 295 764 309 538 390 382 539 269 769 229 577.5 41.5 370 105 295 -36 126.5 79.5 237 261 102 382 40 599 -69 737 127 880" />
+        </svg>
+      </div>
+      
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+          <div className="text-center md:text-left">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-6">
+              <span className="block">Elevate Your</span>
+              <span className="block text-white">Legal Career</span>
+            </h1>
+            <p className="text-lg md:text-xl text-white mb-8 max-w-xl font-medium">
+              Access premium legal education content designed by industry experts to help you succeed in your legal career.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+              <Link 
+                href="/courses" 
+                className="px-8 py-4 bg-white text-blue-700 font-semibold rounded-lg hover:bg-blue-50 transition-all duration-300 shadow-lg hover:shadow-xl"
+              >
+                Browse Courses
+              </Link>
+              <Link 
+                href="/auth/sign-in" 
+                className="px-8 py-4 bg-blue-700 text-white font-semibold rounded-lg hover:bg-blue-600 transition-all duration-300 shadow-lg hover:shadow-xl"
+              >
+                Get Started
+              </Link>
+            </div>
+          </div>
+          <div className="hidden md:block relative">
+            <div className="absolute -top-16 -right-16 w-64 h-64 bg-blue-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
+            <div className="absolute -bottom-16 -left-16 w-64 h-64 bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
+            <div className="relative">
+              <Image
+                src="/assets/images/hero-image.png" 
+                alt="Law Education" 
+                width={600} 
+                height={400}
+                className="rounded-xl shadow-2xl"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default async function Home() {
   const featuredCourses = await getFeaturedCourses();
   
@@ -74,57 +130,10 @@ export default async function Home() {
     <main className="min-h-screen bg-white">
       <Navbar />
       
-      {/* Hero Section - Modern Design */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-blue-600 to-blue-800 pt-32 pb-16 md:pb-20 lg:pt-40 lg:pb-32">
-        <div className="absolute inset-0 z-0 opacity-10">
-          <svg className="absolute left-0 top-0 h-full w-full" viewBox="0 0 800 800">
-            <path fill="none" stroke="white" strokeWidth="2" d="M769 229L1037 260.9M927 880L731 737 520 660 309 538 40 599 295 764 126.5 879.5 40 599-197 493 102 382-31 229 126.5 79.5-69-63" />
-            <path fill="none" stroke="white" strokeWidth="2" d="M-31 229L237 261 390 382 603 493 308.5 537.5 101.5 381.5M370 905L295 764" />
-            <path fill="none" stroke="white" strokeWidth="2" d="M520 660L578 842 731 737 840 599 603 493 520 660 295 764 309 538 390 382 539 269 769 229 577.5 41.5 370 105 295 -36 126.5 79.5 237 261 102 382 40 599 -69 737 127 880" />
-          </svg>
-        </div>
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div className="text-center md:text-left">
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white mb-6">
-                <span className="block">Elevate Your</span>
-                <span className="block text-white">Legal Career</span>
-              </h1>
-              <p className="text-lg md:text-xl text-white mb-8 max-w-xl font-medium">
-                Access premium legal education content designed by industry experts to help you succeed in your legal career.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
-                <Link 
-                  href="/courses" 
-                  className="px-8 py-4 bg-white text-blue-700 font-semibold rounded-lg hover:bg-blue-50 transition-all duration-300 shadow-lg hover:shadow-xl"
-                >
-                  Browse Courses
-                </Link>
-                <Link 
-                  href="/auth/sign-in" 
-                  className="px-8 py-4 bg-blue-700 text-white font-semibold rounded-lg hover:bg-blue-600 transition-all duration-300 shadow-lg hover:shadow-xl"
-                >
-                  Get Started
-                </Link>
-              </div>
-            </div>
-            <div className="hidden md:block relative">
-              <div className="absolute -top-16 -right-16 w-64 h-64 bg-blue-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
-              <div className="absolute -bottom-16 -left-16 w-64 h-64 bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
-              <div className="relative">
-                <Image
-                  src="/assets/images/hero-image.png" 
-                  alt="Law Education" 
-                  width={600} 
-                  height={400}
-                  className="rounded-xl shadow-2xl"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Use MobileAppHomeWrapper to conditionally render different hero sections */}
+      <MobileAppHomeWrapper
+        webContent={<WebHeroSection />}
+      />
       
       {/* Stats Section */}
       <section className="py-16 bg-gray-50">

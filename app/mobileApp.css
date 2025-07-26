@@ -99,6 +99,19 @@
   display: none !important;
 }
 
+/* Specific handling for the profile page */
+.mobile-app-mode .desktop-only {
+  display: none !important;
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Ensure no padding for clerk auth container in mobile mode */
+.mobile-app-mode .cl-rootBox {
+  padding: 0 !important;
+}
+
 /* Adjust body for mobile app */
 .mobile-app-mode body {
   /* Prevent overscroll/bounce effects common in mobile browsers */
