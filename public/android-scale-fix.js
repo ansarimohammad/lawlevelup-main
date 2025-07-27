@@ -14,35 +14,142 @@
     // Add class to html element for CSS fixes
     document.documentElement.classList.add('android-webview-fix');
     
+    // Create debug output element if in development
+    let debugOutput;
+    if (localStorage.getItem('debugNotchDetection') === 'true') {
+      debugOutput = document.createElement('div');
+      debugOutput.style.position = 'fixed';
+      debugOutput.style.top = '50px';
+      debugOutput.style.left = '10px';
+      debugOutput.style.backgroundColor = 'rgba(0,0,0,0.7)';
+      debugOutput.style.color = 'white';
+      debugOutput.style.padding = '10px';
+      debugOutput.style.borderRadius = '5px';
+      debugOutput.style.zIndex = '9999';
+      debugOutput.style.fontSize = '10px';
+      debugOutput.style.maxWidth = '300px';
+      debugOutput.style.maxHeight = '200px';
+      debugOutput.style.overflow = 'auto';
+      document.body.appendChild(debugOutput);
+    }
+    
+    function logDebug(message) {
+      if (debugOutput) {
+        const line = document.createElement('div');
+        line.textContent = message;
+        debugOutput.appendChild(line);
+        console.log('[Notch Debug]', message);
+      }
+    }
+    
     // Detect if device has a notch
     function detectNotch() {
+      let reasons = [];
+      let hasNotch = false;
+      
       // Method 1: Check for env(safe-area-inset-top) support
-      const safeAreaInsetTop = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top') || '0');
+      try {
+        // Force the browser to compute the value by adding it as a style and reading it back
+        const testEl = document.createElement('div');
+        testEl.style.paddingTop = 'env(safe-area-inset-top, 0px)';
+        testEl.style.display = 'none';
+        document.body.appendChild(testEl);
+        const computedStyle = window.getComputedStyle(testEl);
+        const safeAreaInsetTopRaw = computedStyle.paddingTop;
+        document.body.removeChild(testEl);
+        
+        const safeAreaInsetTop = parseInt(safeAreaInsetTopRaw, 10);
+        if (safeAreaInsetTop > 0) {
+          reasons.push(`Safe area inset top: ${safeAreaInsetTopRaw}`);
+          hasNotch = true;
+        }
+        logDebug(`Safe area inset top: ${safeAreaInsetTopRaw}`);
+      } catch (e) {
+        logDebug(`Error checking safe area: ${e.message}`);
+      }
       
       // Method 2: Check for specific device models known to have notches
       const userAgent = navigator.userAgent.toLowerCase();
+      logDebug(`User Agent: ${userAgent}`);
+      
       const notchedDevicePatterns = [
-        'iphone x', 'iphone 11', 'iphone 12', 'iphone 13', 'iphone 14', 'iphone 15',  // iPhones with notches
-        'pixel 3', 'pixel 4', 'pixel 5', 'pixel 6', 'pixel 7', // Google Pixels with notches
-        'oneplus 6', 'oneplus 7', 'oneplus 8', 'oneplus 9',  // OnePlus with notches
-        'mi 8', 'mi 9', 'mi 10', 'mi 11',  // Xiaomi with notches
+        'iphone', 'ipad',  // All modern iOS devices
+        'pixel', 
+        'samsung', 'galaxy', 
+        'oneplus',
+        'mi', 'xiaomi', 'redmi',
+        'huawei', 'honor',
+        'oppo', 'vivo', 'realme',
+        'nokia', 'motorola',
+        'android'  // Most Android devices now have notches, so default to assuming a notch
       ];
       
-      const hasNotchedDevice = notchedDevicePatterns.some(pattern => userAgent.includes(pattern));
+      for (const pattern of notchedDevicePatterns) {
+        if (userAgent.includes(pattern)) {
+          reasons.push(`Matched device pattern: ${pattern}`);
+          hasNotch = true;
+          break;
+        }
+      }
       
       // Method 3: Check for devices with aspect ratio > 2 (most notched devices)
-      const aspectRatio = window.screen.height / window.screen.width;
-      const hasLongScreen = aspectRatio > 2 || aspectRatio < 0.5;
+      try {
+        const aspectRatio = window.screen.height / window.screen.width;
+        logDebug(`Aspect ratio: ${aspectRatio.toFixed(2)} (${window.screen.height}x${window.screen.width})`);
+        
+        if (aspectRatio > 1.8 || aspectRatio < 0.55) {
+          reasons.push(`Tall screen aspect ratio: ${aspectRatio.toFixed(2)}`);
+          hasNotch = true;
+        }
+      } catch (e) {
+        logDebug(`Error checking aspect ratio: ${e.message}`);
+      }
       
-      // Return true if any detection method indicates a notch
-      return safeAreaInsetTop > 0 || hasNotchedDevice || hasLongScreen;
+      // Method 4: Check for OS version
+      try {
+        // Android 9+ and iOS 11+ typically have notch support
+        if (userAgent.includes('android')) {
+          const match = userAgent.match(/android\s([0-9.]+)/i);
+          if (match && parseFloat(match[1]) >= 9) {
+            reasons.push(`Android version ${match[1]} (9+ typically has notch)`);
+            hasNotch = true;
+          }
+        } else if (userAgent.includes('iphone') || userAgent.includes('ipad')) {
+          const match = userAgent.match(/os\s([0-9_]+)/i);
+          if (match && parseFloat(match[1].replace('_', '.')) >= 11) {
+            reasons.push(`iOS version ${match[1]} (11+ typically has notch)`);
+            hasNotch = true;
+          }
+        }
+      } catch (e) {
+        logDebug(`Error checking OS version: ${e.message}`);
+      }
+      
+      // Default to assuming there is a notch for Android WebView
+      // This is safer as it ensures content isn't hidden behind a notch
+      if (!hasNotch && (isAndroidWebView || window.lawlevelupApp === true)) {
+        reasons.push('Default assumption for Android WebView');
+        hasNotch = true;
+      }
+      
+      logDebug(`Notch detected: ${hasNotch} - Reasons: ${reasons.join(', ') || 'None'}`);
+      
+      // Force notch mode with debug flag
+      if (localStorage.getItem('forceNotch') === 'true') {
+        logDebug('Forced notch mode via debug setting');
+        hasNotch = true;
+      }
+      
+      return hasNotch;
     }
     
     // Apply notch class if detected
     if (detectNotch()) {
       document.documentElement.classList.add('has-notch');
+      logDebug('Added has-notch class');
     } else {
       document.documentElement.classList.add('no-notch');
+      logDebug('Added no-notch class');
     }
     
     // Fix SVG sizes
@@ -136,8 +243,53 @@
       :root {
         --safe-area-inset-top: env(safe-area-inset-top, 0px);
       }
+      
+      /* Add debug toggle button if enabled */
+      .debug-notch-button {
+        position: fixed;
+        bottom: 100px;
+        right: 10px;
+        background: rgba(0,0,0,0.7);
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 5px 8px;
+        font-size: 12px;
+        z-index: 9999;
+      }
     `;
     document.head.appendChild(style);
+    
+    // Add debug toggle button if in development
+    if (localStorage.getItem('debugAppMode') === 'true') {
+      const toggleBtn = document.createElement('button');
+      toggleBtn.className = 'debug-notch-button';
+      toggleBtn.textContent = localStorage.getItem('forceNotch') === 'true' ? 'Disable Notch' : 'Enable Notch';
+      
+      toggleBtn.addEventListener('click', function() {
+        const currentState = localStorage.getItem('forceNotch') === 'true';
+        localStorage.setItem('forceNotch', (!currentState).toString());
+        this.textContent = !currentState ? 'Disable Notch' : 'Enable Notch';
+        window.location.reload();
+      });
+      
+      document.body.appendChild(toggleBtn);
+      
+      // Also add debug notch detection toggle
+      const debugToggleBtn = document.createElement('button');
+      debugToggleBtn.className = 'debug-notch-button';
+      debugToggleBtn.style.bottom = '130px';
+      debugToggleBtn.textContent = localStorage.getItem('debugNotchDetection') === 'true' ? 'Hide Notch Debug' : 'Show Notch Debug';
+      
+      debugToggleBtn.addEventListener('click', function() {
+        const currentState = localStorage.getItem('debugNotchDetection') === 'true';
+        localStorage.setItem('debugNotchDetection', (!currentState).toString());
+        this.textContent = !currentState ? 'Hide Notch Debug' : 'Show Notch Debug';
+        window.location.reload();
+      });
+      
+      document.body.appendChild(debugToggleBtn);
+    }
     
     // Run immediately
     fixSvgSizes();
