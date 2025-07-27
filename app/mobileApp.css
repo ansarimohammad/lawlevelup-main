@@ -3,7 +3,11 @@
   /* Remove browser-like scrollbars for app-like feel */
   scrollbar-width: none;
   -ms-overflow-style: none;
-  /* Add padding for notch */
+  /* Add padding for notch only when notch is detected */
+  padding-top: 5px;
+}
+
+.has-notch .mobile-app-mode {
   padding-top: env(safe-area-inset-top, 20px);
 }
 
@@ -13,17 +17,26 @@
 
 /* Main page container for mobile app mode */
 .mobile-app-page {
-  padding-top: env(safe-area-inset-top, 20px);
+  padding-top: 5px;
   min-height: 100vh;
 }
 
+.has-notch .mobile-app-page {
+  padding-top: env(safe-area-inset-top, 20px);
+}
+
 /* Android WebView specific overrides for notch padding */
-.android-webview-fix .mobile-app-mode {
+.android-webview-fix.has-notch .mobile-app-mode {
   padding-top: 20px !important;
 }
 
-.android-webview-fix .mobile-app-page {
+.android-webview-fix.has-notch .mobile-app-page {
   padding-top: 20px !important;
+}
+
+.android-webview-fix.no-notch .mobile-app-mode,
+.android-webview-fix.no-notch .mobile-app-page {
+  padding-top: 5px !important;
 }
 
 /* Bottom navigation bar for mobile app mode */

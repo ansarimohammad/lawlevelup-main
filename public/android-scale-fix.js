@@ -14,6 +14,37 @@
     // Add class to html element for CSS fixes
     document.documentElement.classList.add('android-webview-fix');
     
+    // Detect if device has a notch
+    function detectNotch() {
+      // Method 1: Check for env(safe-area-inset-top) support
+      const safeAreaInsetTop = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top') || '0');
+      
+      // Method 2: Check for specific device models known to have notches
+      const userAgent = navigator.userAgent.toLowerCase();
+      const notchedDevicePatterns = [
+        'iphone x', 'iphone 11', 'iphone 12', 'iphone 13', 'iphone 14', 'iphone 15',  // iPhones with notches
+        'pixel 3', 'pixel 4', 'pixel 5', 'pixel 6', 'pixel 7', // Google Pixels with notches
+        'oneplus 6', 'oneplus 7', 'oneplus 8', 'oneplus 9',  // OnePlus with notches
+        'mi 8', 'mi 9', 'mi 10', 'mi 11',  // Xiaomi with notches
+      ];
+      
+      const hasNotchedDevice = notchedDevicePatterns.some(pattern => userAgent.includes(pattern));
+      
+      // Method 3: Check for devices with aspect ratio > 2 (most notched devices)
+      const aspectRatio = window.screen.height / window.screen.width;
+      const hasLongScreen = aspectRatio > 2 || aspectRatio < 0.5;
+      
+      // Return true if any detection method indicates a notch
+      return safeAreaInsetTop > 0 || hasNotchedDevice || hasLongScreen;
+    }
+    
+    // Apply notch class if detected
+    if (detectNotch()) {
+      document.documentElement.classList.add('has-notch');
+    } else {
+      document.documentElement.classList.add('no-notch');
+    }
+    
     // Fix SVG sizes
     function fixSvgSizes() {
       // Target all SVG elements in the navigation
@@ -51,35 +82,62 @@
         icon.style.minHeight = '40px';
       });
     }
-
-
+    
     // Fix notch padding issues by directly applying inline styles
     function fixNotchPadding() {
-      // Apply to the direct mobile app mode container
-      const mobileAppMode = document.querySelector('.mobile-app-mode');
-      if (mobileAppMode) {
-        mobileAppMode.style.paddingTop = '20px';
-      }
-      
-      // Apply to the main content area
-      const mobileAppPage = document.querySelector('.mobile-app-page');
-      if (mobileAppPage) {
-        mobileAppPage.style.paddingTop = '20px';
-      }
-      
-      // Apply to the hero container if exists
-      const mobileAppHero = document.querySelector('.mobile-app-hero');
-      if (mobileAppHero) {
-        mobileAppHero.style.paddingTop = '20px';
-      }
-      
-      // Apply to greeting section
-      const greetingSection = document.querySelector('.mobile-app-mode .pt-6');
-      if (greetingSection) {
-        greetingSection.classList.remove('pt-6');
-        greetingSection.classList.add('pt-2');
+      // Only apply padding if device has a notch
+      if (document.documentElement.classList.contains('has-notch')) {
+        // Apply to the direct mobile app mode container
+        const mobileAppMode = document.querySelector('.mobile-app-mode');
+        if (mobileAppMode) {
+          mobileAppMode.style.paddingTop = '20px';
+        }
+        
+        // Apply to the main content area
+        const mobileAppPage = document.querySelector('.mobile-app-page');
+        if (mobileAppPage) {
+          mobileAppPage.style.paddingTop = '20px';
+        }
+        
+        // Apply to the hero container if exists
+        const mobileAppHero = document.querySelector('.mobile-app-hero');
+        if (mobileAppHero) {
+          mobileAppHero.style.paddingTop = '20px';
+        }
+        
+        // Apply to greeting section
+        const greetingSection = document.querySelector('.mobile-app-mode .pt-6');
+        if (greetingSection) {
+          greetingSection.classList.remove('pt-6');
+          greetingSection.classList.add('pt-2');
+        }
+      } else {
+        // For devices without notches, use minimal padding
+        const mobileAppMode = document.querySelector('.mobile-app-mode');
+        if (mobileAppMode) {
+          mobileAppMode.style.paddingTop = '5px';
+        }
+        
+        const mobileAppPage = document.querySelector('.mobile-app-page');
+        if (mobileAppPage) {
+          mobileAppPage.style.paddingTop = '5px';
+        }
+        
+        const mobileAppHero = document.querySelector('.mobile-app-hero');
+        if (mobileAppHero) {
+          mobileAppHero.style.paddingTop = '5px';
+        }
       }
     }
+    
+    // Add CSS variable for safe area inset detection
+    const style = document.createElement('style');
+    style.textContent = `
+      :root {
+        --safe-area-inset-top: env(safe-area-inset-top, 0px);
+      }
+    `;
+    document.head.appendChild(style);
     
     // Run immediately
     fixSvgSizes();
