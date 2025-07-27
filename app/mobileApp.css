@@ -39,6 +39,35 @@
   padding-top: 5px !important;
 }
 
+/* Clerk UserButton fixes for Android WebView */
+.android-webview-fix .cl-userButtonBox,
+.android-webview-fix .cl-userButtonAvatarBox,
+.android-webview-fix .cl-userButtonAvatarImage {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 100% !important;
+  min-height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: relative !important;
+}
+
+.android-webview-fix .cl-userButtonAvatarImage {
+  object-fit: cover !important;
+  border-radius: 50% !important;
+  border: 4px solid #dbeafe !important;
+}
+
+/* Ensure UserButton container has proper dimensions */
+.mobile-app-mode .cl-userButtonAvatarBox.w-32 {
+  width: 8rem !important;
+  height: 8rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
 /* Bottom navigation bar for mobile app mode */
 .mobile-app-nav {
   position: fixed;

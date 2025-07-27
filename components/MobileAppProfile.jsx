@@ -43,21 +43,27 @@ export default function MobileAppProfile() {
     <div className="p-4 pb-24">
       {/* Profile Header */}
       <div className="flex flex-col items-center mt-4 mb-8">
-        <div className="mb-4 w-28 h-28">
+        <div className="mb-6 w-32 h-32 flex items-center justify-center">
           <UserButton 
             appearance={{
               elements: {
-                userButtonAvatarBox: "w-28 h-28",
-                userButtonAvatarImage: "w-28 h-28 rounded-full border-4 border-blue-100",
+                // Make avatar much larger and ensure it fills the container
+                userButtonAvatarBox: "w-32 h-32 !flex !items-center !justify-center",
+                userButtonAvatarImage: "!w-32 !h-32 !rounded-full !border-4 !border-blue-100",
+                // Override any default styling that might affect size
+                userButton: "!w-32 !h-32",
               }
             }}
+            // Remove the default click handling so we don't navigate away
+            showName={false}
+            afterSignOutUrl="/"
           />
         </div>
-        <h1 className="text-2xl font-bold">{user.fullName || user.firstName || 'User'}</h1>
-        <p className="text-gray-500 text-base">{user.primaryEmailAddress?.emailAddress}</p>
+        <h1 className="text-3xl font-bold text-center">{user.fullName || user.firstName || 'User'}</h1>
+        <p className="text-gray-500 text-base text-center mt-1">{user.primaryEmailAddress?.emailAddress}</p>
         
         {userData && (
-          <div className="mt-2">
+          <div className="mt-3">
             {userData.role === 'admin' ? (
               <span className="bg-red-100 text-red-800 px-4 py-1.5 rounded-full text-sm font-medium">Admin</span>
             ) : userData.role === 'educator' ? (

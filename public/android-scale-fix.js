@@ -237,6 +237,34 @@
       }
     }
     
+    // Fix Clerk UserButton styling
+    function fixUserButtonStyles() {
+      // Find Clerk UserButton elements
+      const userButtons = document.querySelectorAll('.cl-userButtonAvatarBox');
+      userButtons.forEach(button => {
+        // Fix the size and alignment
+        if (button.classList.contains('w-32')) {
+          button.style.width = '8rem';
+          button.style.height = '8rem';
+          button.style.display = 'flex';
+          button.style.alignItems = 'center';
+          button.style.justifyContent = 'center';
+          
+          // Fix the image inside
+          const img = button.querySelector('img');
+          if (img) {
+            img.style.width = '100%';
+            img.style.height = '100%';
+            img.style.minWidth = '100%';
+            img.style.minHeight = '100%';
+            img.style.objectFit = 'cover';
+            img.style.borderRadius = '50%';
+            img.style.border = '4px solid #dbeafe';
+          }
+        }
+      });
+    }
+    
     // Add CSS variable for safe area inset detection
     const style = document.createElement('style');
     style.textContent = `
@@ -294,11 +322,13 @@
     // Run immediately
     fixSvgSizes();
     fixNotchPadding();
+    fixUserButtonStyles(); // Run the new function immediately
     
     // Also run after DOM changes using MutationObserver
     const observer = new MutationObserver(function(mutations) {
       fixSvgSizes();
       fixNotchPadding();
+      fixUserButtonStyles(); // Update the function in the observer
     });
     
     // Start observing the document for DOM changes
@@ -313,6 +343,7 @@
     setInterval(() => {
       fixSvgSizes();
       fixNotchPadding();
+      fixUserButtonStyles(); // Update the function in the interval
     }, 2000);
   }
 })(); 
