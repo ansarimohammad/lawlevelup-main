@@ -141,8 +141,12 @@ export async function PUT(request, { params }) {
     const thumbnail = formData.get('thumbnail');
     if (thumbnail && thumbnail.size > 0) {
       try {
+        // Convert file to a buffer that Cloudinary can process
+        const bytes = await thumbnail.arrayBuffer();
+        const buffer = Buffer.from(bytes);
+        
         // Upload to Cloudinary
-        const uploadResult = await uploadToCloudinary(thumbnail, {
+        const uploadResult = await uploadToCloudinary(buffer, {
           folder: 'course-thumbnails',
           resource_type: 'image'
         });
